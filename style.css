@@ -575,4 +575,73 @@ body {
   }
 }
 
+/* KEMBALIKAN RINCIAN KE TABEL RAPI */
+@media (max-width: 600px) {
+  #view .gp-latest .table-scroll {
+    display: block !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid #e3ebe7 !important;
+    border-radius: 12px !important;
+  }
+
+  #view .gp-latest table {
+    display: table !important;
+    width: 680px !important;
+    min-width: 680px !important;
+    table-layout: auto !important;
+    border-collapse: collapse !important;
+    white-space: nowrap !important;
+  }
+
+  #view .gp-latest thead {
+    display: table-header-group !important;
+  }
+
+  #view .gp-latest tbody {
+    display: table-row-group !important;
+  }
+
+  #view .gp-latest tr {
+    display: table-row !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+
+  #view .gp-latest th {
+    display: table-cell !important;
+    padding: 13px 10px !important;
+    white-space: nowrap !important;
+    font-size: 10px !important;
+    background: #edf4f1 !important;
+  }
+
+  #view .gp-latest td {
+    display: table-cell !important;
+    padding: 15px 10px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+    text-align: left !important;
+    border-bottom: 1px solid #edf1ef !important;
+    vertical-align: middle !important;
+  }
+
+  #view .gp-latest td::before {
+    content: none !important;
+    display: none !important;
+  }
+
+  #view .gp-latest td:nth-child(4) {
+    min-width: 110px;
+  }
+
+  #view .gp-latest td:nth-child(6) {
+    font-weight: 800 !important;
+    color: #168f87 !important;
+  }
+}
+
 
