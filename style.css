@@ -118,3 +118,108 @@ td{padding:12px;border-bottom:1px solid #edf1f4;font-size:12px}
   .grid{grid-template-columns:1fr}
   .login-card{padding:24px}
 }
+/* PERBAIKAN TAMPILAN FULL DI HP */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.layout {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  grid-template-columns: 245px minmax(0, 1fr);
+}
+
+.main,
+.content,
+#view,
+.gp-dashboard,
+.gp-latest,
+.gp-chart {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+
+.gp-dashboard > * {
+  min-width: 0;
+}
+
+.gp-dash-head,
+.gp-latest-top {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.gp-dash-head > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.gp-dash-head p {
+  overflow-wrap: anywhere;
+}
+
+.gp-latest .table-scroll {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 850px) {
+  .layout {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .main {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .content {
+    width: 100%;
+    max-width: 100%;
+    padding: 18px 14px;
+  }
+
+  #view {
+    overflow-x: hidden;
+  }
+
+  .gp-dashboard {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .gp-latest,
+  .gp-chart {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .content {
+    padding: 14px 10px;
+  }
+
+  #view .gp-dash-head h1 {
+    font-size: 25px;
+  }
+
+  #view .gp-dash-head p {
+    font-size: 12px;
+  }
+
+  #view .gp-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
