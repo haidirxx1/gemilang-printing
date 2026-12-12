@@ -1,4 +1,3 @@
-
 import { createClient } from '@supabase/supabase-js';
 import './style.css';
 
@@ -22,23 +21,30 @@ function shell(content){
 }
 
 function loginView(message=''){
- shell(`<main class="login-wrap"><section class="login-card"><div class="logo">GP</div><p class="eyebrow">PRODUCTION MANAGEMENT SYSTEM</p><h1>GEMILANG PRINTING</h1><p class="muted">Masuk untuk mengelola produksi dan laporan.</p>${message?`<div class="alert">${esc(message)}</div>`:''}<form id="login-form"><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="nama@email.com" required/><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required/><button class="primary full">Masuk</button></form><small>Gunakan akun yang telah dibuat oleh pemilik sistem.</small></section></main>`);
+ shell(`<main class="login-wrap"><section class="login-card"><div class="logo">GP</div><p class="eyebrow">PRODUCTION MANAGEMENT SYSTEM</p><h1>GEMILANG PRINTING</h1><p class="muted">Login diperlukan untuk mengelola dan menyimpan produksi.</p>${message?`<div class="alert">${esc(message)}</div>`:''}<form id="login-form"><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="nama@email.com" required/><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required/><button class="primary full" type="submit">Masuk</button></form><button type="button" id="back-dashboard" class="ghost full" style="margin-top:12px">← Kembali ke Dashboard</button><small>Gunakan akun yang telah dibuat oleh pemilik sistem.</small></section></main>`);
 
  $('#login-form').addEventListener('submit', async e=>{
   e.preventDefault();
   const b=e.submitter;
   b.disabled=true;
   b.textContent='Memeriksa...';
+
   const {error}=await supabase.auth.signInWithPassword({
    email:$('#email').value.trim(),
    password:$('#password').value
   });
+
   if(error){
    loginView(error.message==='Invalid login credentials'?'Email atau password salah.':error.message);
   }else{
    await boot();
   }
  });
+
+ $('#back-dashboard').onclick=()=>{
+  page='dashboard';
+  appView();
+ };
 }
 
 function setupView(){
@@ -47,6 +53,10 @@ function setupView(){
 
 /* MENU UTAMA + SIDEBAR HP */
 function appView(){
+ const userLabel=session
+  ?`${esc(profile?.full_name||session.user.email)}<br/>${esc(profile?.role||'user')}`
+  :'Akses publik<br/>Lihat laporan';
+
  shell(`<div class="layout" id="app-layout">
  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
@@ -64,8 +74,8 @@ function appView(){
   </nav>
 
   <div class="sidebottom">
-   <small>${esc(profile?.full_name||session.user.email)}<br/>${esc(profile?.role||'user')}</small>
-   <button id="logout" class="ghost">Keluar</button>
+   <small>${userLabel}</small>
+   ${session?'<button id="logout" class="ghost">Keluar</button>':''}
   </div>
  </aside>
 
@@ -73,7 +83,7 @@ function appView(){
   <header>
    <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Buka menu">☰</button>
    <b>${page==='dashboard'?'Dashboard':page==='input'?'Input Produksi':'Arsip Laporan'}</b>
-   <span class="pill">CLOUD TERHUBUNG</span>
+   <span class="pill">${session?'LOGIN AKTIF':'AKSES PUBLIK'}</span>
   </header>
   <section class="content" id="view"></section>
  </main>
@@ -86,17 +96,25 @@ function appView(){
  toggle.onclick=()=>layout.classList.toggle('menu-open');
  backdrop.onclick=()=>layout.classList.remove('menu-open');
 
- $('#logout').onclick=async()=>{
+ const logout=$('#logout');
+ if(logout)logout.onclick=async()=>{
   await supabase.auth.signOut();
   session=null;
   profile=null;
-  loginView();
+  page='dashboard';
+  appView();
  };
 
  document.querySelectorAll('[data-page]').forEach(b=>{
   b.onclick=()=>{
    page=b.dataset.page;
    layout.classList.remove('menu-open');
+
+   if(page==='input'&&!session){
+    loginView();
+    return;
+   }
+
    appView();
   };
  });
@@ -105,13 +123,20 @@ function appView(){
 }
 
 async function loadProfile(){
- const {data,error}=await supabase.from('profiles').select('*').eq('id',session.user.id).single();
+ if(!session)return;
+ const {data,error}=await supabase.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
  if(error)throw error;
  profile=data;
 }
 
 async function loadPage(){
  const v=$('#view');
+
+ if(page==='input'&&!session){
+  loginView();
+  return;
+ }
+
  v.innerHTML='<p class="muted">Memuat data cloud...</p>';
 
  if(page==='input'){
@@ -386,6 +411,10 @@ function renderDashboard(){
 
  $('#add').onclick=()=>{
   page='input';
+  if(!session){
+   loginView();
+   return;
+  }
   appView();
  };
 
@@ -450,6 +479,12 @@ function rowTemplate(id){
 }
 
 function renderInput(){
+ if(!session){
+  page='input';
+  loginView();
+  return;
+ }
+
  let jobs=[], editing=-1, category='Outdoor';
 
  const materialsFor=(cat)=>cat==='Outdoor'
@@ -671,6 +706,11 @@ function renderInput(){
   const no=el('reportno').value.trim();
   const date=el('date').value;
 
+  if(!session){
+   loginView();
+   return;
+  }
+
   if(!no||!date){
    el('input-message').innerHTML='<div class="alert">Isi tanggal dan nomor laporan terlebih dahulu.</div>';
    return;
@@ -733,24 +773,25 @@ function esc(s){
 }
 
 async function boot(){
- const {data}=await supabase.auth.getSession();
- session=data.session;
+ const {data,error}=await supabase.auth.getSession();
 
- if(!session){
+ session=error?null:data?.session||null;
+ profile=null;
+
+ if(session){
+  try{
+   await loadProfile();
+  }catch(e){
+   profile=null;
+  }
+ }
+
+ if(page==='input'&&!session){
   loginView();
   return;
  }
 
- try{
-  await loadProfile();
-  appView();
- }catch(e){
-  shell(`<main class="login-wrap"><section class="login-card"><h1>Profil belum tersedia</h1><p>Akun berhasil login, tetapi profil pengguna belum dibuat. Jalankan SQL penyiapan dan tetapkan role pemilik.</p><pre>${esc(e.message)}</pre><button id="back" class="primary">Keluar</button></section></main>`);
-  $('#back').onclick=async()=>{
-   await supabase.auth.signOut();
-   loginView();
-  };
- }
+ appView();
 }
 
 if(!configured)setupView();
