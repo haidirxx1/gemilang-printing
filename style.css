@@ -70,3 +70,182 @@
     grid-template-columns:1fr;
   }
 }
+/* =================================
+   GEMILANG PRINTING
+   RESPONSIVE HP + DESKTOP
+================================= */
+
+html {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  width: 100%;
+  min-width: 320px;
+  overflow-x: hidden;
+}
+
+.layout,
+.main,
+.content,
+#view {
+  min-width: 0;
+  max-width: 100%;
+}
+
+button,
+input,
+select {
+  max-width: 100%;
+}
+
+/* DESKTOP */
+@media (min-width: 851px) {
+  .layout {
+    grid-template-columns: 245px minmax(0, 1fr);
+  }
+
+  .side {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+
+  .content {
+    width: 100%;
+    padding: 28px;
+  }
+
+  .side nav {
+    display: grid;
+    overflow: visible;
+  }
+}
+
+/* TABLET DAN HP */
+@media (max-width: 850px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .side {
+    width: 100%;
+    min-height: auto;
+    height: auto;
+    padding: 12px 14px;
+  }
+
+  .brand {
+    width: 100%;
+    padding-bottom: 12px;
+  }
+
+  .side nav {
+    display: flex;
+    gap: 7px;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 4px 0 8px;
+    scrollbar-width: none;
+  }
+
+  .side nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .side nav button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 13px;
+    padding: 11px 13px;
+  }
+
+  .sidebottom {
+    width: 100%;
+    margin-top: 5px;
+  }
+
+  .main {
+    width: 100%;
+  }
+
+  header {
+    width: 100%;
+    height: 54px;
+    padding: 0 15px;
+  }
+
+  .content {
+    width: 100%;
+    padding: 17px 13px;
+  }
+}
+
+/* HP */
+@media (max-width: 480px) {
+  .brand b {
+    font-size: 12px;
+  }
+
+  .brand small {
+    font-size: 9px;
+  }
+
+  .side nav button {
+    font-size: 12px;
+    padding: 10px 11px;
+  }
+
+  .content {
+    padding: 14px 11px;
+  }
+
+  .heading h1 {
+    font-size: 23px;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+
+  .stats {
+    gap: 9px;
+  }
+
+  .stats article {
+    padding: 13px;
+  }
+
+  .stats strong {
+    font-size: 19px;
+  }
+
+  .table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  input,
+  select {
+    min-height: 44px;
+  }
+
+  button {
+    min-height: 40px;
+  }
+}
+
+/* CETAK PDF */
+@media print {
+  html,
+  body {
+    overflow: visible !important;
+  }
+}
