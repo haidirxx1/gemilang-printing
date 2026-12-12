@@ -347,4 +347,50 @@ body {
     overflow-x: auto !important;
   }
 }
+/* TABEL DASHBOARD: SEMUA KOLOM TERLIHAT DI HP */
+@media (max-width: 600px) {
+  #view .gp-latest .table-scroll {
+    overflow-x: hidden !important;
+    width: 100% !important;
+  }
+
+  #view .gp-latest table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+    font-size: 10px !important;
+  }
+
+  #view .gp-latest thead th,
+  #view .gp-latest tbody td {
+    padding: 9px 4px !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    text-align: center;
+  }
+
+  #view .gp-latest th:nth-child(1),
+  #view .gp-latest td:nth-child(1) { width: 7%; }
+
+  #view .gp-latest th:nth-child(2),
+  #view .gp-latest td:nth-child(2) { width: 17%; }
+
+  #view .gp-latest th:nth-child(3),
+  #view .gp-latest td:nth-child(3) { width: 19%; }
+
+  #view .gp-latest th:nth-child(4),
+  #view .gp-latest td:nth-child(4) { width: 23%; }
+
+  #view .gp-latest th:nth-child(5),
+  #view .gp-latest td:nth-child(5) { width: 9%; }
+
+  #view .gp-latest th:nth-child(6),
+  #view .gp-latest td:nth-child(6) { width: 25%; }
+
+  #view .gp-latest .gp-cat-tag {
+    font-size: 9px !important;
+    padding: 4px !important;
+  }
+}
+
 
