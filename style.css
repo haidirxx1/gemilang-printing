@@ -223,3 +223,128 @@ body {
   }
 }
 
+/* GEMILANG PRINTING - FINISHING TAMPILAN MOBILE */
+@media (max-width: 850px) {
+  .content {
+    padding: 14px 12px !important;
+  }
+
+  #view .gp-dashboard {
+    gap: 12px !important;
+  }
+
+  #view .gp-dash-head {
+    gap: 10px !important;
+    margin-bottom: 2px;
+  }
+
+  #view .gp-dash-head h1 {
+    font-size: 25px !important;
+    margin: 3px 0 5px !important;
+  }
+
+  #view .gp-dash-head p {
+    font-size: 12px !important;
+    line-height: 1.5;
+  }
+
+  #view .gp-dash-head > button {
+    width: auto !important;
+    min-height: 40px !important;
+    padding: 0 15px !important;
+    font-size: 13px !important;
+    border-radius: 9px !important;
+  }
+
+  #view .gp-latest,
+  #view .gp-chart {
+    padding: 14px !important;
+    border-radius: 13px !important;
+  }
+
+  #view .gp-latest-top h2 {
+    font-size: 19px !important;
+  }
+
+  #view .gp-report-nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 5px !important;
+  }
+
+  #view .gp-report-nav button {
+    min-height: 33px !important;
+    padding: 0 9px !important;
+    font-size: 11px !important;
+  }
+
+  #view .gp-report-nav span {
+    font-size: 11px !important;
+  }
+
+  #view .gp-metrics {
+    gap: 8px !important;
+    margin: 14px 0 !important;
+  }
+
+  #view .gp-metric {
+    padding: 11px !important;
+    border-radius: 11px !important;
+  }
+
+  #view .gp-metric small {
+    font-size: 9px !important;
+    margin-bottom: 6px !important;
+  }
+
+  #view .gp-metric b {
+    font-size: 16px !important;
+  }
+
+  #view .gp-report-actions {
+    margin: 12px 0 16px !important;
+  }
+
+  #view .gp-report-actions button {
+    min-height: 38px !important;
+    padding: 0 12px !important;
+    font-size: 11px !important;
+  }
+
+  #view .gp-section-title {
+    font-size: 15px !important;
+    margin-bottom: 10px !important;
+  }
+
+  #view .gp-material-title {
+    font-size: 13px !important;
+  }
+
+  #view .gp-material-row {
+    padding: 10px !important;
+  }
+
+  #view .gp-chart h2 {
+    font-size: 16px !important;
+  }
+
+  #view .gp-sub {
+    font-size: 11px !important;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 480px) {
+  #view .gp-dash-head > button {
+    width: 100% !important;
+  }
+
+  #view .gp-metric b {
+    font-size: 15px !important;
+  }
+
+  #view .gp-latest .table-scroll {
+    overflow-x: auto !important;
+  }
+}
+
