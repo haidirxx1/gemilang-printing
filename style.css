@@ -393,4 +393,186 @@ body {
   }
 }
 
+/* =====================================
+   GEMILANG PRINTING - TABEL LAPORAN RAPI
+   ===================================== */
+
+/* Tampilan tabel desktop */
+#view .gp-latest .table-scroll {
+  overflow-x: auto;
+  border: 1px solid #e5ece9;
+  border-radius: 13px;
+}
+
+#view .gp-latest table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: auto;
+}
+
+#view .gp-latest th {
+  padding: 15px 12px;
+  background: #edf4f1;
+  color: #536b63;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+#view .gp-latest td {
+  padding: 15px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  vertical-align: middle;
+  border-bottom: 1px solid #edf1ef;
+}
+
+#view .gp-latest tbody tr:nth-child(even) {
+  background: #f8fbf9;
+}
+
+#view .gp-latest tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Tampilan khusus HP */
+@media (max-width: 600px) {
+  #view .gp-latest .table-scroll {
+    overflow: visible !important;
+    border: 0;
+  }
+
+  #view .gp-latest table {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+    border: 0;
+  }
+
+  #view .gp-latest thead {
+    display: none;
+  }
+
+  #view .gp-latest tbody {
+    display: grid;
+    gap: 11px;
+  }
+
+  #view .gp-latest tbody tr {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "nomor kategori bahan"
+      "ukuran ukuran ukuran"
+      "qty qty pemakaian";
+    gap: 9px 7px;
+    padding: 13px 11px;
+    background: #fff;
+    border: 1px solid #e3ebe7;
+    border-radius: 12px;
+    box-shadow: 0 2px 7px #183b2c08;
+  }
+
+  #view .gp-latest tbody td {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    font-size: 13px;
+  }
+
+  #view .gp-latest tbody td:nth-child(1) {
+    grid-area: nomor;
+    font-weight: 800;
+    color: #82918a;
+  }
+
+  #view .gp-latest tbody td:nth-child(2) {
+    grid-area: kategori;
+    align-items: flex-start;
+  }
+
+  #view .gp-latest tbody td:nth-child(3) {
+    grid-area: bahan;
+    font-weight: 750;
+    color: #263f35;
+  }
+
+  #view .gp-latest tbody td:nth-child(4) {
+    grid-area: ukuran;
+    padding: 9px 10px;
+    background: #f4f8f6;
+    border-radius: 8px;
+    color: #536b63;
+    font-size: 12px;
+  }
+
+  #view .gp-latest tbody td:nth-child(5) {
+    grid-area: qty;
+    color: #66776f;
+    font-size: 12px;
+  }
+
+  #view .gp-latest tbody td:nth-child(6) {
+    grid-area: pemakaian;
+    align-items: flex-end;
+    font-size: 14px;
+    font-weight: 800;
+    color: #168f87;
+  }
+
+  #view .gp-latest tbody td:nth-child(4)::before {
+    content: "UKURAN";
+    font-size: 9px;
+    font-weight: 800;
+    color: #8b9b93;
+    margin-bottom: 3px;
+  }
+
+  #view .gp-latest tbody td:nth-child(5)::before {
+    content: "JUMLAH";
+    font-size: 9px;
+    font-weight: 800;
+    color: #8b9b93;
+    margin-bottom: 3px;
+  }
+
+  #view .gp-latest tbody td:nth-child(6)::before {
+    content: "PEMAKAIAN";
+    font-size: 9px;
+    font-weight: 800;
+    color: #8b9b93;
+    margin-bottom: 3px;
+  }
+
+  /* Kategori */
+  #view .gp-latest .gp-cat-tag {
+    white-space: nowrap !important;
+    font-size: 10px !important;
+    padding: 5px 8px !important;
+  }
+
+  /* Rekap bahan */
+  #view .gp-material-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    padding: 14px !important;
+    border-radius: 12px !important;
+  }
+
+  #view .gp-material-title {
+    font-size: 14px !important;
+    font-weight: 750;
+  }
+}
+
 
