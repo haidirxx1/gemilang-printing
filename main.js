@@ -663,7 +663,90 @@ function renderInput(){
  function sum(cat){
   return jobs.filter(x=>x.category===cat).reduce((s,x)=>s+x.width_cm*x.length_cm*x.qty/10000,0);
  }
+ // IMPORT BANYAK DATA DARI EXCEL
+ el('category-picks').insertAdjacentHTML('afterend', `
+  <div style="margin:0 0 18px;padding:15px;border:1px solid #dce9e2;border-radius:12px;background:#f5faf7">
+   <b style="display:block;margin-bottom:8px;color:#174b3b">📋 Tempel Banyak Data Excel</b>
+   <small style="display:block;margin-bottom:10px;color:#718078">
+    Salin baris Excel dengan kolom: Kategori | Bahan | Ukuran | Qty
+   </small>
+   <textarea id="bulk-excel" rows="5"
+    placeholder="Outdoor&#9;FL280&#9;725 x 300&#9;1&#10;Outdoor&#9;FL280&#9;200 x 100&#9;6"
+    style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #d9e3de;border-radius:10px;font:13px monospace"></textarea>
+   <button type="button" id="bulk-import" class="primary full" style="margin-top:10px">
+    MASUKKAN SEMUA KE KERANJANG
+   </button>
+   <div id="bulk-message" style="margin-top:8px;font-size:12px"></div>
+  </div>
+ `);
 
+ el('bulk-import').onclick=()=>{
+  const raw=el('bulk-excel').value.trim();
+  if(!raw){
+   el('bulk-message').textContent='Tempel data Excel terlebih dahulu.';
+   return;
+  }
+
+  const lines=raw.split(/\r?\n/).filter(x=>x.trim());
+  const imported=[];
+  const errors=[];
+  const decimal=s=>Number(String(s).trim().replace(',','.'));
+
+  lines.forEach((line,index)=>{
+   const cells=line.includes('\t')
+    ?line.split('\t')
+    :line.split(/\s*\|\s*/);
+
+   if(index===0 && /kategori|category/i.test(cells[0]))return;
+
+   const cat=String(cells[0]||'').trim();
+   const material=String(cells[1]||'').trim();
+   let w=0,l=0,q=1;
+
+   if(cells.length>=5){
+    w=decimal(cells[2]);
+    l=decimal(cells[3]);
+    q=decimal(cells[4]);
+   }else if(cells.length>=4){
+    const size=String(cells[2]).match(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)/i);
+    if(size){
+     w=decimal(size[1]);
+     l=decimal(size[2]);
+    }
+    q=decimal(cells[3]);
+   }
+
+   const categoryName=cat.toLowerCase();
+   const categoryValue=categoryName==='outdoor'?'Outdoor':
+    categoryName==='indoor'?'Indoor':
+    categoryName==='dtf'?'DTF':'';
+
+   if(!categoryValue||!material||!(w>0&&l>0&&Number.isInteger(q)&&q>0)){
+    errors.push(index+1);
+    return;
+   }
+
+   imported.push({
+    category:categoryValue,
+    material,
+    width_cm:w,
+    length_cm:l,
+    qty:q
+   });
+  });
+
+  if(!imported.length){
+   el('bulk-message').textContent='Format data belum cocok. Periksa kolom Excel.';
+   return;
+  }
+
+  jobs.push(...imported);
+  renderCart();
+  el('bulk-excel').value='';
+  el('bulk-message').innerHTML=
+   `<span style="color:#07875f;font-weight:700">${imported.length} pekerjaan berhasil dimasukkan.</span>`+
+   (errors.length?`<br>Baris dilewati: ${errors.join(', ')}`:'');
+ };
  document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>setCategory(b.dataset.cat));
  setCategory(category);
 
