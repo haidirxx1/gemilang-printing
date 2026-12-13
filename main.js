@@ -17,7 +17,7 @@ const today = () => {
 let session=null, profile=null, page='dashboard', reports=[], rowCounter=0, selectedReportIndex=0;
 let pendingAction=null;
 let reportBeingEdited=null;
-
+let selectedDashboardMonth=null, selectedDashboardYear=null;
 function shell(content){
  $('#app').innerHTML=content;
 }
@@ -242,7 +242,29 @@ function renderDashboard(){
  const currentDtfRoll=current.dtf;
 
  const categoryTag=(cat)=>`<span class="gp-cat-tag ${cat==='Outdoor'?'outdoor':cat==='Indoor'?'indoor':'dtf'}">${esc(cat||'-')}</span>`;
-
+const monthNames=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+ if(selectedDashboardMonth===null)selectedDashboardMonth=now.getMonth();
+if(selectedDashboardYear===null)selectedDashboardYear=now.getFullYear();
+ const years=[...new Set([now.getFullYear(),...reports.map(r=>new Date((r.report_date||'')+'T00:00:00').getFullYear()).filter(Number.isFinite)])].sort((a,b)=>b-a);
+ const selectedReports=reports.filter(r=>{
+const d=new Date((r.report_date||'')+'T00:00:00');
+return !isNaN(d.getTime())&&d.getFullYear()===selectedDashboardYear&&d.getMonth()===selectedDashboardMonth;
+});
+ const selectedItems=selectedReports.flatMap(r=>r.production_items||[]);
+const selectedOut=selectedItems.filter(x=>x.category==='Outdoor').reduce((s,x)=>s+reportArea(x),0);
+const selectedIn=selectedItems.filter(x=>x.category==='Indoor').reduce((s,x)=>s+reportArea(x),0);
+const selectedDtf=selectedItems.filter(x=>x.category==='DTF').reduce((s,x)=>s+reportDtfRollMeters(x),0);
+ const selectedMaterials=(()=>{
+const map=new Map();
+selectedItems.forEach(x=>{
+const key=(x.category||'-')+'|'+(x.material||'-');
+const v=map.get(key)||{category:x.category,material:x.material,qty:0,amount:0};
+v.qty+=Number(x.qty)||0;
+v.amount+=x.category==='DTF'?reportDtfRollMeters(x):reportArea(x);
+map.set(key,v);
+});
+return [...map.values()];
+})();
  const detail=latestItems.length?`<div class="table-scroll"><table><thead><tr><th>No</th><th>Kategori</th><th>Bahan</th><th>Ukuran (cm)</th><th>Qty</th><th>Pemakaian</th></tr></thead><tbody>${latestItems.map((x,i)=>`<tr><td class="gp-row-no">${i+1}</td><td>${categoryTag(x.category)}</td><td><b>${esc(x.material||'-')}</b></td><td>${fmt(x.width_cm)} × ${fmt(x.length_cm)}</td><td>${Number(x.qty)||0}</td><td class="gp-usage">${x.category==='DTF'?`60 × ${fmt(reportDtfRollMeters(x))} m`:`${fmt(reportArea(x))} m²`}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Belum ada rincian pekerjaan pada laporan ini.</p>';
 
  const materialTotals=(()=>{
