@@ -15,6 +15,8 @@ const today = () => {
 };
 
 let session=null, profile=null, page='dashboard', reports=[], rowCounter=0, selectedReportIndex=0;
+let pendingAction=null;
+let reportBeingEdited=null;
 
 function shell(content){
  $('#app').innerHTML=content;
@@ -42,6 +44,8 @@ function loginView(message=''){
  });
 
  $('#back-dashboard').onclick=()=>{
+  pendingAction=null;
+  reportBeingEdited=null;
   page='dashboard';
   appView();
  };
@@ -101,6 +105,8 @@ function appView(){
   await supabase.auth.signOut();
   session=null;
   profile=null;
+  reportBeingEdited=null;
+  pendingAction=null;
   page='dashboard';
   appView();
  };
@@ -189,6 +195,7 @@ function dateText(value){
  return Number.isNaN(d.getTime())?value:d.toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'});
 }
 
+/* DASHBOARD - TAMPILAN DIPERTAHANKAN */
 function renderDashboard(){
  selectedReportIndex=Math.min(Math.max(0,selectedReportIndex),Math.max(0,reports.length-1));
  const latest=reports[selectedReportIndex]||null;
@@ -462,30 +469,105 @@ function renderDashboard(){
  };
 }
 
+/* ARSIP + TOMBOL EDIT DAN HAPUS */
 function tableReports(rows){
  if(!rows.length)return '<p class="empty">Belum ada laporan produksi.</p>';
- return `<div class="table-scroll"><table><thead><tr><th>No. laporan</th><th>Tanggal</th><th>Jumlah pekerjaan</th><th>Total luas</th></tr></thead><tbody>${rows.map(r=>{
-  let total=(r.production_items||[]).reduce((s,x)=>s+(Number(x.area_m2)||Number(x.width_cm)*Number(x.length_cm)*Number(x.qty)/10000||0),0);
-  return `<tr><td><b>${esc(r.report_no)}</b></td><td>${esc(r.report_date)}</td><td>${r.production_items?.length||0}</td><td>${fmt(total)} m²</td></tr>`;
+
+ return `<div class="table-scroll"><table>
+ <thead><tr><th>No. laporan</th><th>Tanggal</th><th>Jumlah pekerjaan</th><th>Total luas</th><th>Aksi</th></tr></thead>
+ <tbody>${rows.map(r=>{
+  let total=(r.production_items||[]).reduce((s,x)=>s+reportArea(x),0);
+  return `<tr>
+   <td><b>${esc(r.report_no)}</b></td>
+   <td>${dateText(r.report_date)}</td>
+   <td>${r.production_items?.length||0}</td>
+   <td>${fmt(total)} m²</td>
+   <td style="white-space:nowrap">
+    <button type="button" class="ghost" data-report-edit="${esc(r.id)}">Edit</button>
+    <button type="button" class="ghost" data-report-delete="${esc(r.id)}">Hapus</button>
+   </td>
+  </tr>`;
  }).join('')}</tbody></table></div>`;
 }
 
 function renderArchive(){
  $('#view').innerHTML=`<div class="heading"><div><p class="eyebrow">RIWAYAT TERSIMPAN</p><h1>Arsip Laporan</h1><p class="muted">Semua laporan dari database cloud.</p></div></div><section class="panel">${tableReports(reports)}</section>`;
+
+ document.querySelectorAll('[data-report-edit]').forEach(b=>{
+  b.onclick=()=>handleReportAction('edit',b.dataset.reportEdit);
+ });
+
+ document.querySelectorAll('[data-report-delete]').forEach(b=>{
+  b.onclick=()=>handleReportAction('delete',b.dataset.reportDelete);
+ });
+}
+
+/* PROSES EDIT DAN HAPUS */
+async function handleReportAction(action,id){
+ if(!session){
+  pendingAction={action,id};
+  loginView('Login diperlukan untuk mengelola laporan.');
+  return;
+ }
+
+ if(action==='edit'){
+  const {data,error}=await supabase.from('production_reports')
+   .select('id,report_no,report_date,production_items(id,category,material,width_cm,length_cm,qty,area_m2)')
+   .eq('id',id)
+   .single();
+
+  if(error){
+   alert('Gagal membuka laporan: '+error.message);
+   return;
+  }
+
+  reportBeingEdited=data;
+  page='input';
+  appView();
+  return;
+ }
+
+ if(action==='delete'){
+  if(!confirm('Yakin ingin menghapus laporan ini beserta seluruh rincian pekerjaannya?'))return;
+
+  try{
+   const child=await supabase.from('production_items').delete().eq('report_id',id);
+   if(child.error)throw child.error;
+
+   const parent=await supabase.from('production_reports').delete().eq('id',id);
+   if(parent.error)throw parent.error;
+
+   alert('Laporan berhasil dihapus.');
+   page='archive';
+   appView();
+  }catch(error){
+   alert('Gagal menghapus laporan: '+error.message);
+  }
+ }
 }
 
 function rowTemplate(id){
  return `<div class="job-row panel" data-row="${id}" style="margin-top:14px"><div class="row-heading" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b class="row-title">Pekerjaan ${id}</b><button type="button" class="ghost remove-row" data-remove="${id}">Hapus</button></div><div class="grid"><label>Kategori<select data-field="category"><option>Outdoor</option><option>Indoor</option><option>DTF</option></select></label><label>Bahan<select data-field="material">${materials.map(m=>`<option>${m}</option>`).join('')}</select></label><label>Lebar (cm)<input data-field="width" type="number" step="0.1" min="0.1" placeholder="Contoh: 100" required></label><label>Panjang (cm)<input data-field="length" type="number" step="0.1" min="0.1" placeholder="Contoh: 150" required></label><label>Qty<input data-field="qty" type="number" min="1" step="1" value="1" required></label><label>Total luas (m²)<input data-field="area" value="0,00" readonly></label></div></div>`;
 }
 
-function renderInput(){
+/* INPUT PRODUKSI */
+function renderInput(reportToEdit=reportBeingEdited){
+ reportBeingEdited=null;
+
  if(!session){
   page='input';
   loginView();
   return;
  }
 
- let jobs=[], editing=-1, category='Outdoor';
+ let jobs=(reportToEdit?.production_items||[]).map(x=>({
+  category:x.category,
+  material:x.material,
+  width_cm:Number(x.width_cm),
+  length_cm:Number(x.length_cm),
+  qty:Number(x.qty)
+ }));
+ let editing=-1, category='Outdoor';
 
  const materialsFor=(cat)=>cat==='Outdoor'
   ?['FL280','FL380','FL440','FL510 (Jerman)','Backlite','Vinyl','Vinyl Transparan','Albatros','Oneway']
@@ -536,14 +618,14 @@ function renderInput(){
  <div id="production-input">
   <div class="gp-heading">
    <p class="eyebrow">PENCATATAN PRODUKSI</p>
-   <h1>Input Produksi</h1>
-   <p class="gp-muted">Tambahkan pekerjaan satu per satu ke keranjang, lalu simpan sekaligus.</p>
+   <h1>${reportToEdit?'Edit Laporan':'Input Produksi'}</h1>
+   <p class="gp-muted">${reportToEdit?'Ubah tanggal, nomor, atau rincian pekerjaan laporan.':'Tambahkan pekerjaan satu per satu ke keranjang, lalu simpan sekaligus.'}</p>
   </div>
 
   <section class="panel gp-panel">
    <div class="gp-meta">
-    <label>Tanggal laporan<input id="date" type="date" value="${today()}" required></label>
-    <label>Nomor laporan<input id="reportno" placeholder="Contoh: 00150" required></label>
+    <label>Tanggal laporan<input id="date" type="date" value="${reportToEdit?.report_date||today()}" required></label>
+    <label>Nomor laporan<input id="reportno" value="${esc(reportToEdit?.report_no||'')}" placeholder="Contoh: 00150" required></label>
    </div>
   </section>
 
@@ -584,7 +666,7 @@ function renderInput(){
     <div><small>DTF</small><b>0,00 m²</b></div>
     <div><small>Roll DTF 60 cm</small><b>60 × 0,00 m</b></div>
    </div>
-   <button type="button" class="primary full gp-save" id="save-report" disabled>SIMPAN SEMUA PEKERJAAN</button>
+   <button type="button" class="primary full gp-save" id="save-report" disabled>${reportToEdit?'SIMPAN PERUBAHAN LAPORAN':'SIMPAN SEMUA PEKERJAAN'}</button>
   </section>
  </div>`;
 
@@ -605,6 +687,10 @@ function renderInput(){
 
  function updateArea(){
   el('area-preview').textContent=fmt(area())+' m²';
+ }
+
+ function sum(cat){
+  return jobs.filter(x=>x.category===cat).reduce((s,x)=>s+x.width_cm*x.length_cm*x.qty/10000,0);
  }
 
  function renderCart(){
@@ -660,9 +746,6 @@ function renderInput(){
   });
  }
 
- function sum(cat){
-  return jobs.filter(x=>x.category===cat).reduce((s,x)=>s+x.width_cm*x.length_cm*x.qty/10000,0);
- }
  // IMPORT BANYAK DATA DARI EXCEL
  el('category-picks').insertAdjacentHTML('afterend', `
   <div style="margin:0 0 18px;padding:15px;border:1px solid #dce9e2;border-radius:12px;background:#f5faf7">
@@ -747,8 +830,16 @@ function renderInput(){
    `<span style="color:#07875f;font-weight:700">${imported.length} pekerjaan berhasil dimasukkan.</span>`+
    (errors.length?`<br>Baris dilewati: ${errors.join(', ')}`:'');
  };
+
  document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>setCategory(b.dataset.cat));
  setCategory(category);
+
+ // Isi bahan dan data keranjang saat membuka mode edit laporan
+ if(reportToEdit&&jobs.length){
+  const first=jobs[0];
+  setCategory(first.category);
+  renderCart();
+ }
 
  ['width','length','qty'].forEach(id=>el(id).addEventListener('input',updateArea));
 
@@ -805,39 +896,74 @@ function renderInput(){
   btn.textContent='MENYIMPAN...';
 
   try{
-   let {data:rep,error}=await supabase.from('production_reports')
-    .select('id')
-    .eq('report_no',no)
-    .eq('report_date',date)
-    .maybeSingle();
+   let reportId;
 
-   if(error)throw error;
+   if(reportToEdit){
+    const update=await supabase.from('production_reports')
+     .update({
+      report_no:no,
+      report_date:date
+     })
+     .eq('id',reportToEdit.id);
 
-   if(!rep){
-    const ins=await supabase.from('production_reports')
-     .insert({report_no:no,report_date:date,created_by:session.user.id})
+    if(update.error)throw update.error;
+
+    const remove=await supabase.from('production_items')
+     .delete()
+     .eq('report_id',reportToEdit.id);
+
+    if(remove.error)throw remove.error;
+
+    reportId=reportToEdit.id;
+
+   }else{
+    const {data:rep,error}=await supabase.from('production_reports')
      .select('id')
-     .single();
+     .eq('report_no',no)
+     .eq('report_date',date)
+     .maybeSingle();
 
-    if(ins.error)throw ins.error;
-    rep=ins.data;
+    if(error)throw error;
+
+    if(rep){
+     reportId=rep.id;
+    }else{
+     const ins=await supabase.from('production_reports')
+      .insert({
+       report_no:no,
+       report_date:date,
+       created_by:session.user.id
+      })
+      .select('id')
+      .single();
+
+     if(ins.error)throw ins.error;
+     reportId=ins.data.id;
+    }
    }
 
-   const items=jobs.map(x=>({...x,report_id:rep.id,created_by:session.user.id}));
-   const result=await supabase.from('production_items').insert(items);
+   const items=jobs.map(x=>({
+    ...x,
+    report_id:reportId,
+    created_by:session.user.id
+   }));
 
+   const result=await supabase.from('production_items').insert(items);
    if(result.error)throw result.error;
 
-   el('input-message').innerHTML=`<div class="success">Berhasil menyimpan ${jobs.length} pekerjaan ke laporan ${esc(no)}.</div>`;
+   alert(reportToEdit?'Laporan berhasil diperbarui.':'Laporan berhasil disimpan.');
+
    jobs=[];
    editing=-1;
-   renderCart();
+   reportBeingEdited=null;
+   page='archive';
+   appView();
 
   }catch(error){
-   el('input-message').innerHTML=`<div class="alert">Gagal menyimpan: ${esc(error.message||'Terjadi kesalahan.')}</div>`;
-  }finally{
-   btn.textContent='SIMPAN SEMUA PEKERJAAN';
+   el('input-message').innerHTML=
+    `<div class="alert">Gagal menyimpan: ${esc(error.message||'Terjadi kesalahan.')}</div>`;
    btn.disabled=!jobs.length;
+   btn.textContent=reportToEdit?'SIMPAN PERUBAHAN LAPORAN':'SIMPAN SEMUA PEKERJAAN';
   }
  };
 
@@ -867,6 +993,14 @@ async function boot(){
   }catch(e){
    profile=null;
   }
+ }
+
+ // Jalankan tindakan yang tadi tertunda karena harus login
+ if(session&&pendingAction){
+  const action=pendingAction;
+  pendingAction=null;
+  await handleReportAction(action.action,action.id);
+  return;
  }
 
  if(page==='input'&&!session){
