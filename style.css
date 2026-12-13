@@ -676,3 +676,34 @@ body {
   background: #bd3030 !important;
 }
 
+/* PERBAIKAN TOMBOL AKSI SETIAP PEKERJAAN */
+#view .gp-cart-table .gp-actions {
+  min-width: 145px !important;
+  white-space: nowrap !important;
+  text-align: center !important;
+}
+
+#view .gp-cart-table .gp-actions button[data-edit] {
+  display: inline-block !important;
+  background: #168f87 !important;
+  color: #fff !important;
+  padding: 8px 12px !important;
+  margin: 3px !important;
+  border-radius: 7px !important;
+  font-size: 12px !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+#view .gp-cart-table .gp-actions button[data-del] {
+  display: inline-block !important;
+  background: #dc4545 !important;
+  color: #fff !important;
+  padding: 8px 12px !important;
+  margin: 3px !important;
+  border-radius: 7px !important;
+  font-size: 12px !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
