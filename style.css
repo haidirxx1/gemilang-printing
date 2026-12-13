@@ -645,3 +645,34 @@ body {
 }
 
 
+/* TOMBOL EDIT DAN HAPUS ARSIP GEMILANG PRINTING */
+#view [data-report-edit] {
+  background: #168f87 !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  padding: 9px 15px !important;
+  border-radius: 8px !important;
+  font-weight: 800 !important;
+  margin: 2px !important;
+  min-width: 65px;
+}
+
+#view [data-report-delete] {
+  background: #dc4545 !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  padding: 9px 15px !important;
+  border-radius: 8px !important;
+  font-weight: 800 !important;
+  margin: 2px !important;
+  min-width: 65px;
+}
+
+#view [data-report-edit]:hover {
+  background: #10766f !important;
+}
+
+#view [data-report-delete]:hover {
+  background: #bd3030 !important;
+}
+
