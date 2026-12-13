@@ -256,7 +256,7 @@ const selectedIn=selectedItems.filter(x=>x.category==='Indoor').reduce((s,x)=>s+
 const selectedDtf=selectedItems.filter(x=>x.category==='DTF').reduce((s,x)=>s+reportDtfRollMeters(x),0);
  const selectedMaterials=(()=>{
 const map=new Map();
-selectedItems.forEach(x=>{
+selectedItems.filter(x=>x.category!=='DTF').forEach(x=>{
 const key=(x.category||'-')+'|'+(x.material||'-');
 const v=map.get(key)||{category:x.category,material:x.material,qty:0,amount:0};
 v.qty+=Number(x.qty)||0;
