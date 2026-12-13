@@ -415,7 +415,26 @@ return [...map.values()];
    ${materialSummary}
    `:'<p class="empty">Belum ada laporan produksi tersimpan.</p>'}
   </section>
-
+<section class="gp-latest">
+  <h2 class="gp-section-title">Pemakaian Bahan per Bulan</h2>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
+    <select id="dashboard-month">
+      ${monthNames.map((m,i)=>`<option value="${i}" ${i===selectedDashboardMonth?'selected':''}>${m}</option>`).join('')}
+    </select>
+    <select id="dashboard-year">
+      ${years.map(y=>`<option value="${y}" ${y===selectedDashboardYear?'selected':''}>${y}</option>`).join('')}
+    </select>
+  </div>
+  <p><b>${monthNames[selectedDashboardMonth]} ${selectedDashboardYear}</b></p>
+  <div class="gp-metrics">
+    <div class="gp-metric"><small>JUMLAH LAPORAN</small><b>${selectedReports.length}</b></div>
+    <div class="gp-metric"><small>OUTDOOR</small><b>${fmt(selectedOut)} m²</b></div>
+    <div class="gp-metric"><small>INDOOR</small><b>${fmt(selectedIn)} m²</b></div>
+    <div class="gp-metric"><small>ROLL DTF 60 CM</small><b>60 × ${fmt(selectedDtf)} m</b></div>
+  </div>
+  <h3>Rincian Pemakaian Bahan</h3>
+  ${selectedMaterials.length ? selectedMaterials.map(x=>`<p>${x.category} — ${x.material}: ${x.qty} lembar · ${fmt(x.amount)} ${x.category==='DTF'?'m':'m²'}</p>`).join('') : '<p>Belum ada pemakaian bahan bulan ini.</p>'}
+</section>
   <section class="gp-chart">
    <h2>Grafik produksi bulanan</h2>
    <p class="gp-sub">Outdoor &amp; Indoor dalam m² · DTF dalam panjang roll 60 cm · 12 bulan terakhir. Tinggi batang dibaca per kategori.</p>
@@ -437,7 +456,16 @@ return [...map.values()];
    </div>
   </section>
  </div>`;
-
+$('#view').onchange=(e)=>{
+  if(e.target.id==='dashboard-month'){
+    selectedDashboardMonth=Number(e.target.value);
+    renderDashboard();
+  }
+  if(e.target.id==='dashboard-year'){
+    selectedDashboardYear=Number(e.target.value);
+    renderDashboard();
+  }
+};
  $('#add').onclick=()=>{
   page='input';
   if(!session){
