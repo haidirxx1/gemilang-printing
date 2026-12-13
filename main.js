@@ -471,42 +471,55 @@ function renderDashboard(){
 
 /* ARSIP + TOMBOL EDIT DAN HAPUS */
 function tableReports(rows){
- if(!rows.length)return '<p class="empty">Belum ada laporan produksi.</p>';
+  if(!rows.length)return '<p class="empty">Belum ada laporan produksi.</p>';
 
- return `<div class="table-scroll"><table>
- <thead>
-  <tr>
-   <th>No. laporan</th>
-   <th>Tanggal</th>
-   <th>Jumlah pekerjaan</th>
-   <th>Total luas</th>
-   <th>Aksi</th>
-  </tr>
- </thead>
- <tbody>
- ${rows.map(r=>{
-  let total=(r.production_items||[]).reduce((s,x)=>s+reportArea(x),0);
-  return `<tr>
-   <td><b>${esc(r.report_no)}</b></td>
-   <td>${dateText(r.report_date)}</td>
-   <td>${r.production_items?.length||0}</td>
-   <td>${fmt(total)} m²</td>
-   <td style="min-width:150px;white-space:nowrap">
-    <button type="button"
-     data-report-edit="${esc(r.id)}"
-     style="display:inline-block!important;visibility:visible!important;opacity:1!important;background:#087e68!important;color:white!important;border:0!important;border-radius:7px;padding:9px 12px;font-weight:bold;margin:3px">
-     EDIT
-    </button>
-    <button type="button"
-     data-report-delete="${esc(r.id)}"
-     style="display:inline-block!important;visibility:visible!important;opacity:1!important;background:#c0392b!important;color:white!important;border:0!important;border-radius:7px;padding:9px 12px;font-weight:bold;margin:3px">
-     HAPUS
-    </button>
-   </td>
-  </tr>`;
- }).join('')}
- </tbody>
- </table></div>`;
+  return `<div class="table-scroll"><table>
+  <thead>
+    <tr>
+      <th>No. laporan</th>
+      <th>Tanggal</th>
+      <th>Rincian pekerjaan</th>
+      <th>Total luas</th>
+      <th>Aksi</th>
+    </tr>
+  </thead>
+  <tbody>
+  ${rows.map(r=>{
+    const items=r.production_items||[];
+    let total=items.reduce((s,x)=>s+reportArea(x),0);
+
+    let details=items.map((x,i)=>`
+      <div style="padding:6px 0;border-bottom:1px solid #eee">
+        <b>${i+1}.</b>
+        ${esc(x.category||'')} |
+        ${esc(x.material||'')} |
+        ${x.width_cm} × ${x.length_cm} cm |
+        ${x.qty} lbr
+      </div>
+    `).join('');
+
+    return `<tr>
+      <td><b>${esc(r.report_no)}</b></td>
+      <td>${dateText(r.report_date)}</td>
+      <td style="min-width:300px;white-space:normal">
+        ${details||'-'}
+      </td>
+      <td>${fmt(total)} m²</td>
+      <td style="min-width:150px;white-space:nowrap">
+        <button type="button" class="ghost"
+          data-report-edit="${esc(r.id)}"
+          style="background:#087e68!important;color:white!important">
+          EDIT
+        </button>
+        <button type="button" class="ghost"
+          data-report-delete="${esc(r.id)}"
+          style="background:#c0392b!important;color:white!important">
+          HAPUS
+        </button>
+      </td>
+    </tr>`;
+  }).join('')}
+  </tbody></table></div>`;
 }
 
 function renderArchive(){
