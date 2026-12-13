@@ -474,54 +474,53 @@ function tableReports(rows){
   if(!rows.length)return '<p class="empty">Belum ada laporan produksi.</p>';
 
   return `<div class="table-scroll"><table>
-  <thead>
-    <tr>
-      <th>No. laporan</th>
-      <th>Tanggal</th>
-      <th>Rincian pekerjaan</th>
-      <th>Total luas</th>
-      <th>Aksi</th>
-    </tr>
-  </thead>
+  <thead><tr>
+    <th>No. Laporan</th>
+    <th>Tanggal</th>
+    <th>Jumlah</th>
+    <th>Total Luas</th>
+    <th>Rincian</th>
+    <th>Aksi</th>
+  </tr></thead>
   <tbody>
   ${rows.map(r=>{
     const items=r.production_items||[];
-    let total=items.reduce((s,x)=>s+reportArea(x),0);
+    const total=items.reduce((s,x)=>s+reportArea(x),0);
 
-    let details=items.map((x,i)=>`
-      <div style="padding:6px 0;border-bottom:1px solid #eee">
-        <b>${i+1}.</b>
-        ${esc(x.category||'')} |
-        ${esc(x.material||'')} |
-        ${x.width_cm} × ${x.length_cm} cm |
-        ${x.qty} lbr
+    const details=items.map((x,i)=>`
+      <div style="padding:8px;border-bottom:1px solid #eee">
+        <b>${i+1}.</b> ${esc(x.category)} | ${esc(x.material)}
+        | ${x.width_cm} × ${x.length_cm} cm | ${x.qty} lbr
       </div>
     `).join('');
 
     return `<tr>
       <td><b>${esc(r.report_no)}</b></td>
       <td>${dateText(r.report_date)}</td>
-      <td style="min-width:300px;white-space:normal">
-        ${details||'-'}
+      <td>${items.length} pekerjaan</td>
+      <td><b>${fmt(total)} m²</b></td>
+      <td>
+        <details>
+          <summary style="cursor:pointer;color:#087e68;font-weight:bold">
+            LIHAT RINCIAN
+          </summary>
+          <div style="min-width:280px;background:#f7f9fa;border-radius:8px;margin-top:8px">
+            ${details}
+          </div>
+        </details>
       </td>
-      <td>${fmt(total)} m²</td>
-      <td style="min-width:150px;white-space:nowrap">
+      <td style="white-space:nowrap">
         <button type="button" class="ghost"
           data-report-edit="${esc(r.id)}"
-          style="background:#087e68!important;color:white!important">
-          EDIT
-        </button>
+          style="background:#087e68!important;color:white!important">EDIT</button>
         <button type="button" class="ghost"
           data-report-delete="${esc(r.id)}"
-          style="background:#c0392b!important;color:white!important">
-          HAPUS
-        </button>
+          style="background:#c0392b!important;color:white!important">HAPUS</button>
       </td>
     </tr>`;
   }).join('')}
   </tbody></table></div>`;
 }
-
 function renderArchive(){
  $('#view').innerHTML=`<div class="heading"><div><p class="eyebrow">RIWAYAT TERSIMPAN</p><h1>Arsip Laporan</h1><p class="muted">Semua laporan dari database cloud.</p></div></div><section class="panel">${tableReports(reports)}</section>`;
 
