@@ -470,59 +470,229 @@ function renderDashboard(){
 }
 
 /* ARSIP + TOMBOL EDIT DAN HAPUS */
+
+/* ARSIP LAPORAN - RESPONSIVE HP DAN KOMPUTER */
+
 function tableReports(rows){
-  if(!rows.length)return '<p class="empty">Belum ada laporan produksi.</p>';
+ if(!rows.length)return '<p class="empty">Belum ada laporan produksi.</p>';
 
-  return `<div class="table-scroll"><table>
-  <thead><tr>
-    <th>No. Laporan</th>
-    <th>Tanggal</th>
-    <th>Jumlah</th>
-    <th>Total Luas</th>
-    <th>Rincian</th>
-    <th>Aksi</th>
-  </tr></thead>
-  <tbody>
-  ${rows.map(r=>{
+ const dtfLength=(items)=>items
+  .filter(x=>x.category==='DTF')
+  .reduce((s,x)=>s+(Number(x.length_cm)||0)*(Number(x.qty)||0),0)/100;
+
+ const totals=rows.reduce((a,r)=>{
+  const items=r.production_items||[];
+  items.forEach(x=>{
+   if(x.category==='Outdoor')a.out+=reportArea(x);
+   if(x.category==='Indoor')a.inn+=reportArea(x);
+   if(x.category==='DTF')a.dtf+=(Number(x.length_cm)||0)*(Number(x.qty)||0)/100;
+  });
+  a.jobs+=items.length;
+  return a;
+ },{out:0,inn:0,dtf:0,jobs:0});
+
+ const detailHTML=(items)=>items.length?`
+  <div class="gp-archive-details">
+   ${items.map((x,i)=>`
+    <div class="gp-archive-detail-row">
+     <b>${i+1}.</b>
+     <span class="gp-detail-category ${x.category==='Outdoor'?'out':x.category==='Indoor'?'in':'dtf'}">${esc(x.category)}</span>
+     <span class="gp-detail-material">${esc(x.material||'-')}</span>
+     <span>${fmt(x.width_cm)} × ${fmt(x.length_cm)} cm</span>
+     <span>${Number(x.qty)||0} lbr</span>
+     <strong>${x.category==='DTF'
+      ?`60 × ${fmt(Number(x.length_cm)*Number(x.qty)/100)} m`
+      :`${fmt(reportArea(x))} m²`}</strong>
+    </div>
+   `).join('')}
+  </div>`:'<p class="empty">Tidak ada rincian pekerjaan.</p>';
+
+ const metrics=(items)=>`
+  <div class="gp-archive-metrics">
+   <div class="out">
+    <small>OUTDOOR</small>
+    <b>${fmt(items.filter(x=>x.category==='Outdoor').reduce((s,x)=>s+reportArea(x),0))} m²</b>
+   </div>
+   <div class="inn">
+    <small>INDOOR</small>
+    <b>${fmt(items.filter(x=>x.category==='Indoor').reduce((s,x)=>s+reportArea(x),0))} m²</b>
+   </div>
+   <div class="dtf">
+    <small>DTF ROLL 60 CM</small>
+    <b>60 × ${fmt(dtfLength(items))} m</b>
+   </div>
+  </div>`;
+
+ const desktop=`
+  <div class="gp-archive-desktop">
+   <div class="gp-archive-table-wrap">
+    <table class="gp-archive-table">
+     <thead>
+      <tr>
+       <th>No. Laporan</th>
+       <th>Tanggal</th>
+       <th>Jumlah</th>
+       <th>Outdoor</th>
+       <th>Indoor</th>
+       <th>DTF</th>
+       <th>Rincian</th>
+       <th>Aksi</th>
+      </tr>
+     </thead>
+     <tbody>
+      ${rows.map(r=>{
+       const items=r.production_items||[];
+       return `<tr>
+        <td><b>#${esc(r.report_no)}</b></td>
+        <td>${dateText(r.report_date)}</td>
+        <td>${items.length} pekerjaan</td>
+        <td><b>${fmt(items.filter(x=>x.category==='Outdoor').reduce((s,x)=>s+reportArea(x),0))} m²</b></td>
+        <td><b>${fmt(items.filter(x=>x.category==='Indoor').reduce((s,x)=>s+reportArea(x),0))} m²</b></td>
+        <td><b>60 × ${fmt(dtfLength(items))} m</b></td>
+        <td>
+         <details class="gp-archive-details-toggle">
+          <summary>⌄ Lihat Rincian</summary>
+          ${detailHTML(items)}
+         </details>
+        </td>
+        <td>
+         <div class="gp-archive-actions">
+          <button type="button" class="gp-edit-btn" data-report-edit="${esc(r.id)}">✎ Edit</button>
+          <button type="button" class="gp-delete-btn" data-report-delete="${esc(r.id)}">▤ Hapus</button>
+         </div>
+        </td>
+       </tr>`;
+      }).join('')}
+     </tbody>
+    </table>
+   </div>
+  </div>`;
+
+ const mobile=`
+  <div class="gp-archive-mobile">
+   ${rows.map(r=>{
     const items=r.production_items||[];
-    const total=items.reduce((s,x)=>s+reportArea(x),0);
+    return `<article class="gp-archive-card">
+     <div class="gp-card-head">
+      <b>#${esc(r.report_no)}</b>
+      <span>▣ ${dateText(r.report_date)}</span>
+     </div>
 
-    const details=items.map((x,i)=>`
-      <div style="padding:8px;border-bottom:1px solid #eee">
-        <b>${i+1}.</b> ${esc(x.category)} | ${esc(x.material)}
-        | ${x.width_cm} × ${x.length_cm} cm | ${x.qty} lbr
-      </div>
-    `).join('');
+     ${metrics(items)}
 
-    return `<tr>
-      <td><b>${esc(r.report_no)}</b></td>
-      <td>${dateText(r.report_date)}</td>
-      <td>${items.length} pekerjaan</td>
-      <td><b>${fmt(total)} m²</b></td>
-      <td>
-        <details>
-          <summary style="cursor:pointer;color:#087e68;font-weight:bold">
-            LIHAT RINCIAN
-          </summary>
-          <div style="min-width:280px;background:#f7f9fa;border-radius:8px;margin-top:8px">
-            ${details}
-          </div>
-        </details>
-      </td>
-      <td style="white-space:nowrap">
-        <button type="button" class="ghost"
-          data-report-edit="${esc(r.id)}"
-          style="background:#087e68!important;color:white!important">EDIT</button>
-        <button type="button" class="ghost"
-          data-report-delete="${esc(r.id)}"
-          style="background:#c0392b!important;color:white!important">HAPUS</button>
-      </td>
-    </tr>`;
-  }).join('')}
-  </tbody></table></div>`;
+     <div class="gp-card-count">${items.length} pekerjaan</div>
+
+     <details class="gp-card-details">
+      <summary>⌄ Lihat Rincian Pekerjaan</summary>
+      ${detailHTML(items)}
+     </details>
+
+     <div class="gp-archive-actions">
+      <button type="button" class="gp-edit-btn" data-report-edit="${esc(r.id)}">✎ Edit Laporan</button>
+      <button type="button" class="gp-delete-btn" data-report-delete="${esc(r.id)}">▤ Hapus</button>
+     </div>
+    </article>`;
+   }).join('')}
+  </div>`;
+
+ return `
+  <style>
+   #view .gp-archive{max-width:1250px;margin:0 auto}
+   #view .gp-archive-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+   #view .gp-archive-heading h1{margin:4px 0;font-size:clamp(25px,3vw,33px)}
+   #view .gp-archive-heading p{margin:0;color:#718078;font-size:13px}
+
+   #view .gp-archive-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+   #view .gp-archive-summary>div{padding:16px;border-radius:14px;border:1px solid #e5ece8;background:#fff;min-width:0}
+   #view .gp-archive-summary small{display:block;font-size:11px;font-weight:750;color:#718078;margin-bottom:7px}
+   #view .gp-archive-summary b{display:block;font-size:19px;color:#173d32;overflow-wrap:anywhere}
+   #view .gp-archive-summary .out{background:#e5f6f0}
+   #view .gp-archive-summary .inn{background:#eaf2fc}
+   #view .gp-archive-summary .dtf{background:#f2eafa}
+   #view .gp-archive-summary .jobs{background:#eef1f8}
+
+   #view .gp-archive-desktop{background:#fff;border:1px solid #e3ebe6;border-radius:14px;overflow:hidden}
+   #view .gp-archive-table-wrap{width:100%;overflow-x:auto}
+   #view .gp-archive-table{width:100%;border-collapse:collapse;font-size:12px}
+   #view .gp-archive-table th{background:#087b65;color:#fff;padding:13px 10px;text-align:left;white-space:nowrap}
+   #view .gp-archive-table td{padding:13px 10px;border-bottom:1px solid #e9efeb;color:#34483f;vertical-align:middle}
+   #view .gp-archive-table tbody tr:nth-child(even){background:#f8fbf9}
+   #view .gp-archive-table tbody tr:last-child td{border-bottom:0}
+   #view .gp-archive-table td b{color:#203e33}
+
+   #view .gp-archive-details-toggle summary,#view .gp-card-details summary{cursor:pointer;list-style:none;text-align:center;padding:9px 12px;border-radius:9px;background:#e0f5ee;color:#08775e;font-weight:750;font-size:12px;white-space:nowrap}
+   #view .gp-archive-details-toggle summary::-webkit-details-marker,#view .gp-card-details summary::-webkit-details-marker{display:none}
+   #view .gp-archive-details{margin-top:10px;padding:8px;background:#f7faf8;border:1px solid #e6eee9;border-radius:10px}
+   #view .gp-archive-detail-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 5px;border-bottom:1px solid #e5ece8;font-size:11px;color:#40534a}
+   #view .gp-archive-detail-row:last-child{border-bottom:0}
+   #view .gp-archive-detail-row strong{margin-left:auto;color:#174b3b}
+   #view .gp-detail-category{padding:4px 7px;border-radius:20px;font-size:10px;font-weight:800}
+   #view .gp-detail-category.out{background:#e5f5ef;color:#08775e}
+   #view .gp-detail-category.in{background:#eaf2fc;color:#356ca8}
+   #view .gp-detail-category.dtf{background:#f2eafa;color:#8053a8}
+   #view .gp-detail-material{font-weight:750}
+
+   #view .gp-archive-actions{display:flex;gap:7px;align-items:center}
+   #view .gp-archive-actions button{border:0;border-radius:8px;padding:9px 12px;color:#fff;font-size:12px;font-weight:750;cursor:pointer;white-space:nowrap}
+   #view .gp-edit-btn{background:#079b76}
+   #view .gp-delete-btn{background:#e33b3b}
+   #view .gp-archive-mobile{display:none}
+
+   @media(max-width:850px){
+    #view .gp-archive-desktop{display:none}
+    #view .gp-archive-mobile{display:grid;gap:13px}
+    #view .gp-archive-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    #view .gp-archive-summary>div{padding:13px}
+    #view .gp-archive-summary b{font-size:17px}
+    #view .gp-archive-card{background:#fff;border:1px solid #e3ebe6;border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(20,55,42,.045)}
+    #view .gp-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:13px;flex-wrap:wrap}
+    #view .gp-card-head>b{background:#078d75;color:#fff;padding:7px 12px;border-radius:20px;font-size:13px}
+    #view .gp-card-head span{font-size:11px;color:#53645c}
+    #view .gp-archive-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+    #view .gp-archive-metrics>div{padding:11px 8px;border-radius:11px;min-width:0}
+    #view .gp-archive-metrics .out{background:#e0f5ee}
+    #view .gp-archive-metrics .inn{background:#e7f0fc}
+    #view .gp-archive-metrics .dtf{background:#f1e8fa}
+    #view .gp-archive-metrics small{display:block;font-size:9px;font-weight:800;margin-bottom:7px;color:#52645c}
+    #view .gp-archive-metrics b{font-size:13px;display:block;overflow-wrap:anywhere;color:#173d32}
+    #view .gp-card-count{font-size:11px;color:#718078;margin:11px 0}
+    #view .gp-card-details{margin-bottom:13px}
+    #view .gp-card-details summary{padding:12px}
+    #view .gp-card-details[open] summary{margin-bottom:10px}
+    #view .gp-archive-card .gp-archive-actions{display:grid;grid-template-columns:1fr 1fr}
+    #view .gp-archive-card .gp-archive-actions button{padding:12px 5px;font-size:13px}
+   }
+
+   @media(max-width:380px){
+    #view .gp-archive-metrics{grid-template-columns:1fr}
+    #view .gp-archive-metrics>div{display:flex;justify-content:space-between;align-items:center;gap:5px}
+    #view .gp-archive-metrics small{margin:0}
+   }
+  </style>
+
+  <div class="gp-archive">
+   <div class="gp-archive-summary">
+    <div class="out"><small>TOTAL OUTDOOR</small><b>${fmt(totals.out)} m²</b></div>
+    <div class="inn"><small>TOTAL INDOOR</small><b>${fmt(totals.inn)} m²</b></div>
+    <div class="dtf"><small>TOTAL DTF · ROLL 60 CM</small><b>60 × ${fmt(totals.dtf)} m</b></div>
+    <div class="jobs"><small>JUMLAH PEKERJAAN</small><b>${totals.jobs}</b></div>
+   </div>
+   ${desktop}
+   ${mobile}
+  </div>`;
 }
+
 function renderArchive(){
- $('#view').innerHTML=`<div class="heading"><div><p class="eyebrow">RIWAYAT TERSIMPAN</p><h1>Arsip Laporan</h1><p class="muted">Semua laporan dari database cloud.</p></div></div><section class="panel">${tableReports(reports)}</section>`;
+ $('#view').innerHTML=`
+  <div class="gp-archive-heading">
+   <div>
+    <p class="eyebrow">RIWAYAT TERSIMPAN</p>
+    <h1>Arsip Laporan</h1>
+    <p class="muted">Ringkasan dan rincian seluruh laporan produksi.</p>
+   </div>
+  </div>
+  ${tableReports(reports)}
+ `;
 
  document.querySelectorAll('[data-report-edit]').forEach(b=>{
   b.onclick=()=>handleReportAction('edit',b.dataset.reportEdit);
@@ -532,6 +702,7 @@ function renderArchive(){
   b.onclick=()=>handleReportAction('delete',b.dataset.reportDelete);
  });
 }
+
 
 /* PROSES EDIT DAN HAPUS */
 async function handleReportAction(action,id){
