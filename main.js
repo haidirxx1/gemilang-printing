@@ -433,7 +433,9 @@ return [...map.values()];
     <div class="gp-metric"><small>ROLL DTF 60 CM</small><b>60 × ${fmt(selectedDtf)} m</b></div>
   </div>
   <h3>Rincian Pemakaian Bahan</h3>
-  ${selectedMaterials.length ? selectedMaterials.map(x=>`<p>${x.category} — ${x.material}: ${x.qty} lembar · ${fmt(x.amount)} ${x.category==='DTF'?'m':'m²'}</p>`).join('') : '<p>Belum ada pemakaian bahan bulan ini.</p>'}
+  
+${selectedMaterials.length ? `<div class="gp-metrics">${selectedMaterials.map(x=>`<div class="gp-metric"><small>${x.category}</small><b>${x.material}</b><small>${x.qty} lembar · ${fmt(x.amount)} ${x.category==='DTF'?'m':'m²'}</small></div>`).join('')}</div>` : '<p class="empty">Belum ada pemakaian bahan bulan ini.</p>'}
+
 </section>
   <section class="gp-chart">
    <h2>Grafik produksi bulanan</h2>
