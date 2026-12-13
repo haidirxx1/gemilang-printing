@@ -448,15 +448,7 @@ ${selectedMaterials.length ? `<div class="gp-metrics">${selectedMaterials.map(x=
    </div>
   </section>
 
-  <section class="gp-latest">
-   <h2 class="gp-section-title">Ringkasan bulan ini</h2>
-   <div class="gp-metrics">
-    <div class="gp-metric"><small>JUMLAH LAPORAN</small><b>${current.count}</b></div>
-    <div class="gp-metric"><small>OUTDOOR</small><b>${fmt(current.out)} m²</b></div>
-    <div class="gp-metric"><small>INDOOR</small><b>${fmt(current.inn)} m²</b></div>
-    <div class="gp-metric"><small>ROLL DTF 60 CM</small><b>60 × ${fmt(currentDtfRoll)} m</b></div>
-   </div>
-  </section>
+  
  </div>`;
 $('#view').onchange=(e)=>{
   if(e.target.id==='dashboard-month'){
