@@ -151,7 +151,7 @@ async function loadPage(){
  }
 
  const {data,error}=await supabase.from('production_reports')
-  .select('id,report_no,report_date,created_at,production_items(id,category,material,width_cm,length_cm,qty,area_m2,material_source,notes)')
+  .select('id,report_no,report_date,created_at,production_items(id,category,material,product_type,width_cm,length_cm,qty,area_m2,material_source,notes)')
   .order('report_date',{ascending:false})
   .order('created_at',{ascending:false});
 
@@ -270,7 +270,7 @@ map.set(key,v);
 });
 return [...map.values()];
 })();
- const detail=latestItems.length?`<div class="table-scroll"><table><thead><tr><th>No</th><th>Kategori</th><th>Bahan</th><th>Ukuran (cm)</th><th>Qty</th><th>Pemakaian</th><th>Sumber / Keterangan</th></tr></thead><tbody>${latestItems.map((x,i)=>`<tr><td class="gp-row-no">${i+1}</td><td>${categoryTag(x.category)}</td><td><b>${esc(x.material||'-')}</b></td><td>${x.category==='DTF + KAOS'?'-':`${fmt(x.width_cm)} × ${fmt(x.length_cm)}`}</td><td>${Number(x.qty)||0}${x.category==='DTF + KAOS'?' pcs':''}</td><td class="gp-usage">${x.category==='DTF + KAOS'?`${Number(x.qty)||0} PCS`:x.category==='DTF'?`60 × ${fmt(reportDtfRollMeters(x))} m`:`${fmt(reportArea(x))} m²`}</td><td>${esc(x.material_source||'Bahan Toko')}${x.notes?' · '+esc(x.notes):''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Belum ada rincian pekerjaan pada laporan ini.</p>';
+ const detail=latestItems.length?`<div class="table-scroll"><table><thead><tr><th>No</th><th>Kategori</th><th>Bahan</th><th>Ukuran (cm)</th><th>Qty</th><th>Pemakaian</th><th>Sumber / Keterangan</th></tr></thead><tbody>${latestItems.map((x,i)=>`<tr><td class="gp-row-no">${i+1}</td><td>${categoryTag(x.category)}</td><td><b>${esc(x.product_type&&x.product_type!=='Cetak Biasa'?x.product_type+' · ':'')}${esc(x.material||'-')}</b></td><td>${x.category==='DTF + KAOS'?'-':`${fmt(x.width_cm)} × ${fmt(x.length_cm)}`}</td><td>${Number(x.qty)||0}${x.category==='DTF + KAOS'?' pcs':''}</td><td class="gp-usage">${x.category==='DTF + KAOS'?`${Number(x.qty)||0} PCS`:x.category==='DTF'?`60 × ${fmt(reportDtfRollMeters(x))} m`:`${fmt(reportArea(x))} m²`}</td><td>${esc(x.material_source||'Bahan Toko')}${x.notes?' · '+esc(x.notes):''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Belum ada rincian pekerjaan pada laporan ini.</p>';
 
  const materialTotals=(()=>{
   const map=new Map();
@@ -586,7 +586,7 @@ $('#view').onchange=(e)=>{
    ...(latestItems.some(x=>x.material_source==='Bahan Customer'&&x.category!=='DTF + KAOS')?[`BAHAN CUSTOMER: ${fmt(latestItems.filter(x=>x.material_source==='Bahan Customer'&&x.category!=='DTF + KAOS').reduce((sum,x)=>sum+reportArea(x),0))} m²`]:[]),
    '',
    'RINCIAN PEKERJAAN',
-   ...latestItems.map((x,i)=>`${i+1}. ${x.category} | ${x.material||'Kaos'} | ${x.category==='DTF + KAOS'?'':`${fmt(x.width_cm)} × ${fmt(x.length_cm)} cm | `}${x.qty} ${x.category==='DTF + KAOS'?'pcs':'lbr'} | ${x.category==='DTF + KAOS'?`${x.qty} PCS`:x.category==='DTF'?`60 × ${fmt(reportDtfRollMeters(x))} m`:`${fmt(reportArea(x))} m²`} | ${x.material_source||'Bahan Toko'}${x.notes?' | '+x.notes:''}`)
+   ...latestItems.map((x,i)=>`${i+1}. ${x.category} | ${x.product_type&&x.product_type!=='Cetak Biasa'?x.product_type+' · ':''}${x.material||'Kaos'} | ${x.category==='DTF + KAOS'?'':`${fmt(x.width_cm)} × ${fmt(x.length_cm)} cm | `}${x.qty} ${x.category==='DTF + KAOS'?'pcs':'lbr'} | ${x.category==='DTF + KAOS'?`${x.qty} PCS`:x.category==='DTF'?`60 × ${fmt(reportDtfRollMeters(x))} m`:`${fmt(reportArea(x))} m²`} | ${x.material_source||'Bahan Toko'}${x.notes?' | '+x.notes:''}`)
   ];
 
   try{
@@ -627,7 +627,7 @@ function tableReports(rows){
     <div class="gp-archive-detail-row">
      <b>${i+1}.</b>
      <span class="gp-detail-category ${x.category==='Outdoor'?'out':x.category==='Indoor'?'in':'dtf'}">${esc(x.category)}</span>
-     <span class="gp-detail-material">${esc(x.material||'-')}</span>
+     <span class="gp-detail-material">${esc(x.product_type&&x.product_type!=='Cetak Biasa'?x.product_type+' · ':'')}${esc(x.material||'-')}</span>
      <span>${x.category==='DTF + KAOS'?'-':`${fmt(x.width_cm)} × ${fmt(x.length_cm)} cm`}</span>
      <span>${Number(x.qty)||0} ${x.category==='DTF + KAOS'?'pcs':'lbr'}</span>
      <span>${esc(x.material_source||'Bahan Toko')}${x.notes?' · '+esc(x.notes):''}</span>
@@ -869,7 +869,7 @@ async function handleReportAction(action,id){
 
  if(action==='edit'){
   const {data,error}=await supabase.from('production_reports')
-   .select('id,report_no,report_date,production_items(id,category,material,width_cm,length_cm,qty,area_m2,material_source,notes)')
+   .select('id,report_no,report_date,production_items(id,category,material,product_type,width_cm,length_cm,qty,area_m2,material_source,notes)')
    .eq('id',id)
    .single();
 
@@ -999,7 +999,7 @@ function renderInput(reportToEdit=reportBeingEdited){
    </div>
 
    <div class="gp-fields">
-    <label id="product-type-field">Jenis produk<select id="product-type"><option value="Cetak Biasa">Cetak Biasa</option><option value="X-Banner">X-Banner</option></select></label>
+    <label id="product-type-field">Jenis produk<select id="product-type"><option value="Cetak Biasa">Cetak Biasa</option><option value="X-Banner">X-Banner</option><option value="Roll Banner">Roll Banner</option><option value="Y-Banner">Y-Banner</option><option value="L-Banner">L-Banner</option><option value="Tripod Banner">Tripod Banner</option><option value="Backdrop">Backdrop</option><option value="Lainnya">Lainnya</option></select></label>
     <label id="material-field">Bahan cetak yang dipakai<select id="material"></select></label>
     <label>Sumber Bahan<select id="material-source"><option value="Bahan Toko">Bahan Toko</option><option value="Bahan Customer">Bahan Customer</option></select></label>
     <label id="customer-note-field" style="display:none">Keterangan (opsional)<input id="customer-note" type="text" placeholder="Contoh: Bahan customer (fosfor)"></label>
@@ -1083,7 +1083,7 @@ function renderInput(reportToEdit=reportBeingEdited){
      <tr>
       <td class="gp-num">${i+1}</td>
       <td><b>${esc(x.category)}</b></td>
-      <td>${esc(x.material||'Kaos')}</td>
+      <td>${esc(x.product_type&&x.product_type!=='Cetak Biasa'?x.product_type+' · ':'')}${esc(x.material||'Kaos')}</td>
       <td>${x.category==='DTF + KAOS'?'-':`${fmt(x.width_cm)} × ${fmt(x.length_cm)}`}</td>
       <td class="gp-qty">${x.qty}${x.category==='DTF + KAOS'?' pcs':''}</td>
       <td class="gp-area-cell"><b>${x.category==='DTF + KAOS'?`${x.qty} PCS`:x.category==='DTF'?`60 × ${fmt((Number(x.width_cm)||0)*(Number(x.length_cm)||0)*x.qty/10000/0.6)} m`:`${fmt((Number(x.width_cm)||0)*(Number(x.length_cm)||0)*x.qty/10000)} m²`}</b></td>
