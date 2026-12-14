@@ -866,3 +866,39 @@ nav button.active{box-shadow:inset 3px 0 0 var(--gp-yellow)}
     max-width:none!important;
   }
 }
+
+/* Petunjuk geser dibuat jelas agar pengguna HP langsung paham */
+@media screen and (max-width:600px){
+  #view .gp-latest .table-scroll{
+    position:relative!important;
+    box-shadow:inset -16px 0 14px -14px rgba(25,91,66,.55);
+    scrollbar-width:auto;
+    scrollbar-color:#789b89 #e7eee9;
+  }
+  #view .gp-latest .table-scroll::before{
+    content:"⇆  GESER KE SAMPING UNTUK LIHAT SEMUA DATA";
+    display:block!important;
+    position:sticky!important;
+    left:0!important;
+    width:100%!important;
+    max-width:none!important;
+    box-sizing:border-box!important;
+    padding:11px 9px!important;
+    margin:0!important;
+    color:#176347!important;
+    background:#e8f5ed!important;
+    border-bottom:1px solid #cfe5d7!important;
+    text-align:center!important;
+    font-size:11px!important;
+    line-height:1.4!important;
+    font-weight:800!important;
+    letter-spacing:.25px!important;
+    white-space:normal!important;
+  }
+  #view .gp-latest .table-scroll::-webkit-scrollbar{height:7px}
+  #view .gp-latest .table-scroll::-webkit-scrollbar-track{background:#e7eee9;border-radius:10px}
+  #view .gp-latest .table-scroll::-webkit-scrollbar-thumb{background:#789b89;border-radius:10px}
+}
+@media print{
+  #view .gp-latest .table-scroll::before{display:none!important;content:none!important}
+}
