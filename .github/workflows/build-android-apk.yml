@@ -41,6 +41,9 @@ jobs:
           mkdir -p assets
           node -e "require('sharp')('assets/icon-only.svg').resize(1024,1024).png().toFile('assets/icon-only.png')"
           npx capacitor-assets generate --android
+          # Remove default adaptive launcher icons so Android uses the branded generated mipmap PNGs
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           npm run build
           npx cap sync android
 
