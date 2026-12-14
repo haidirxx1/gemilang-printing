@@ -17,7 +17,6 @@ create table public.production_reports (
   report_no text not null,
   report_date date not null,
   notes text,
-  material_source text not null default 'Bahan Toko' check(material_source in ('Bahan Toko','Bahan Customer')),
   created_by uuid not null references public.profiles(id),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -34,6 +33,7 @@ create table public.production_items (
   qty integer not null default 1 check(qty > 0),
   area_m2 numeric(14,4) generated always as ((width_cm * length_cm * qty) / 10000) stored,
   notes text,
+  material_source text not null default 'Bahan Toko' check(material_source in ('Bahan Toko','Bahan Customer')),
   created_by uuid not null references public.profiles(id),
   created_at timestamptz not null default now()
 );
