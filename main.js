@@ -74,7 +74,7 @@ function appView(){
   </div>
 
   <nav>
-   ${[['dashboard','▦','Dashboard'],['input','＋','Input Produksi'],['archive','▤','Arsip Laporan']].map(([p,i,t])=>`<button data-page="${p}" class="${page===p?'active':''}">${i} ${t}</button>`).join('')}
+   ${[['dashboard','▦','Dashboard'],...(canCreateProduction()?[['input','＋','Input Produksi']]:!session?[['login','↪','Login Petugas']]:[]),['archive','▤','Arsip Laporan']].map(([p,i,t])=>`<button data-page="${p}" class="${page===p?'active':''}">${i} ${t}</button>`).join('')}
   </nav>
 
   <div class="sidebottom">
@@ -116,11 +116,12 @@ function appView(){
    page=b.dataset.page;
    layout.classList.remove('menu-open');
 
-   if(page==='input'&&!session){
-    loginView();
+   if(page==='login'){ loginView(); return; }
+   if(page==='input'&&!canCreateProduction()){
+    if(!session)loginView();
+    else { page='dashboard'; alert('Akun ini tidak memiliki izin input produksi.'); appView(); }
     return;
    }
-
    appView();
   };
  });
@@ -133,6 +134,15 @@ async function loadProfile(){
  const {data,error}=await supabase.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
  if(error)throw error;
  profile=data;
+}
+
+function isActiveOperator(){ return Boolean(session&&profile?.active===true&&['owner','employee'].includes(profile?.role)); }
+function isOwner(){ return Boolean(session&&profile?.active===true&&profile?.role==='owner'); }
+function canCreateProduction(){ return isActiveOperator(); }
+function archiveActions(reportId,label='Edit'){
+ return isOwner()
+  ? `<button type="button" class="gp-edit-btn" data-report-edit="${esc(reportId)}">✎ ${label}</button><button type="button" class="gp-delete-btn" data-report-delete="${esc(reportId)}">▤ Hapus</button>`
+  : '<span class="muted">Akses lihat saja</span>';
 }
 
 async function loadPage(){
@@ -687,10 +697,7 @@ function tableReports(rows){
          </details>
         </td>
         <td>
-         <div class="gp-archive-actions">
-          <button type="button" class="gp-edit-btn" data-report-edit="${esc(r.id)}">✎ Edit</button>
-          <button type="button" class="gp-delete-btn" data-report-delete="${esc(r.id)}">▤ Hapus</button>
-         </div>
+         <div class="gp-archive-actions">${archiveActions(r.id)}</div>
         </td>
        </tr>`;
       }).join('')}
@@ -718,10 +725,7 @@ function tableReports(rows){
       ${detailHTML(items)}
      </details>
 
-     <div class="gp-archive-actions">
-      <button type="button" class="gp-edit-btn" data-report-edit="${esc(r.id)}">✎ Edit Laporan</button>
-      <button type="button" class="gp-delete-btn" data-report-delete="${esc(r.id)}">▤ Hapus</button>
-     </div>
+     <div class="gp-archive-actions">${archiveActions(r.id,"Edit Laporan")}</div>
     </article>`;
    }).join('')}
   </div>`;
@@ -861,12 +865,8 @@ function renderArchive(){
 
 /* PROSES EDIT DAN HAPUS */
 async function handleReportAction(action,id){
- if(!session){
-  pendingAction={action,id};
-  loginView('Login diperlukan untuk mengelola laporan.');
-  return;
- }
-
+ if(!session){ pendingAction={action,id}; loginView('Login pemilik diperlukan untuk mengelola laporan.'); return; }
+ if(!isOwner()){ alert('Hanya pemilik yang boleh mengedit atau menghapus laporan.'); return; }
  if(action==='edit'){
   const {data,error}=await supabase.from('production_reports')
    .select('id,report_no,report_date,production_items(id,category,material,product_type,width_cm,length_cm,qty,area_m2,material_source,notes)')
@@ -911,12 +911,9 @@ function rowTemplate(id){
 function renderInput(reportToEdit=reportBeingEdited){
  reportBeingEdited=null;
 
- if(!session){
-  page='input';
-  loginView();
-  return;
- }
-
+ if(!session){ page='input'; loginView(); return; }
+ if(!canCreateProduction()){ $('#view').innerHTML='<div class="alert">Akun ini tidak memiliki izin input produksi. Hubungi pemilik sistem.</div>'; return; }
+ if(reportToEdit&&!isOwner()){ $('#view').innerHTML='<div class="alert">Hanya pemilik yang boleh mengedit laporan tersimpan.</div>'; return; }
  let jobs=(reportToEdit?.production_items||[]).map(x=>({
   category:x.category,
   material:x.material,
@@ -1253,11 +1250,14 @@ function renderInput(reportToEdit=reportBeingEdited){
   const no=el('reportno').value.trim();
   const date=el('date').value;
 
-  if(!session){
-   loginView();
+  if(!canCreateProduction()){
+   el('input-message').innerHTML='<div class="alert">Akun tidak memiliki izin menyimpan produksi.</div>';
    return;
   }
-
+  if(reportToEdit&&!isOwner()){
+   el('input-message').innerHTML='<div class="alert">Hanya pemilik yang boleh mengubah laporan tersimpan.</div>';
+   return;
+  }
   if(!no||!date){
    el('input-message').innerHTML='<div class="alert">Isi tanggal dan nomor laporan terlebih dahulu.</div>';
    return;
@@ -1372,11 +1372,11 @@ async function boot(){
   return;
  }
 
- if(page==='input'&&!session){
-  loginView();
+ if(page==='input'&&!canCreateProduction()){
+  if(!session)loginView();
+  else { page='dashboard'; appView(); }
   return;
  }
-
  appView();
 }
 
