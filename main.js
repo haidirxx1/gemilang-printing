@@ -171,12 +171,13 @@ async function loadPage(){
 }
 
 function aggregate(){
- let a={out:0,inn:0,dtf:0};
+ let a={out:0,inn:0,dtf:0,shirts:0};
  reports.forEach(r=>(r.production_items||[]).forEach(x=>{
   let n=Number(x.area_m2)||((Number(x.width_cm)*Number(x.length_cm)*Number(x.qty))/10000)||0;
   if(x.category==='Outdoor')a.out+=n;
   else if(x.category==='Indoor')a.inn+=n;
   else if(x.category==='DTF')a.dtf+=n;
+  else if(x.category==='DTF + KAOS')a.shirts+=Number(x.qty)||0;
  }));
  return a;
 }
@@ -239,6 +240,7 @@ function renderDashboard(){
 
  const current=months[months.length-1];
  const latestDtfRoll=latestItems.filter(x=>x.category==='DTF').reduce((s,x)=>s+reportDtfRollMeters(x),0);
+ const latestShirtPcs=latestItems.filter(x=>x.category==='DTF + KAOS').reduce((s,x)=>s+(Number(x.qty)||0),0);
  const currentDtfRoll=current.dtf;
 
  const categoryTag=(cat)=>`<span class="gp-cat-tag ${cat==='Outdoor'?'outdoor':cat==='Indoor'?'indoor':'dtf'}">${esc(cat||'-')}</span>`;
@@ -254,18 +256,19 @@ return !isNaN(d.getTime())&&d.getFullYear()===selectedDashboardYear&&d.getMonth(
 const selectedOut=selectedItems.filter(x=>x.category==='Outdoor').reduce((s,x)=>s+reportArea(x),0);
 const selectedIn=selectedItems.filter(x=>x.category==='Indoor').reduce((s,x)=>s+reportArea(x),0);
 const selectedDtf=selectedItems.filter(x=>x.category==='DTF').reduce((s,x)=>s+reportDtfRollMeters(x),0);
+const selectedShirts=selectedItems.filter(x=>x.category==='DTF + KAOS').reduce((s,x)=>s+(Number(x.qty)||0),0);
  const selectedMaterials=(()=>{
 const map=new Map();
-selectedItems.filter(x=>String(x.category||'').trim().toLowerCase()!=='dtf').forEach(x=>{
+selectedItems.filter(x=>!['dtf','dtf + kaos'].includes(String(x.category||'').trim().toLowerCase())).forEach(x=>{
 const key=(x.category||'-')+'|'+(x.material||'-');
-const v=map.get(key)||{category:x.category,material:x.material,qty:0,amount:0};
+const v=map.get(key)||{category:x.category,material:x.material,source:x.material_source||'Bahan Toko',qty:0,amount:0};
 v.qty+=Number(x.qty)||0;
 v.amount+=x.category==='DTF'?reportDtfRollMeters(x):reportArea(x);
 map.set(key,v);
 });
 return [...map.values()];
 })();
- const detail=latestItems.length?`<div class="table-scroll"><table><thead><tr><th>No</th><th>Kategori</th><th>Bahan</th><th>Ukuran (cm)</th><th>Qty</th><th>Pemakaian</th></tr></thead><tbody>${latestItems.map((x,i)=>`<tr><td class="gp-row-no">${i+1}</td><td>${categoryTag(x.category)}</td><td><b>${esc(x.material||'-')}</b></td><td>${fmt(x.width_cm)} × ${fmt(x.length_cm)}</td><td>${Number(x.qty)||0}</td><td class="gp-usage">${x.category==='DTF'?`60 × ${fmt(reportDtfRollMeters(x))} m`:`${fmt(reportArea(x))} m²`}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Belum ada rincian pekerjaan pada laporan ini.</p>';
+ const detail=latestItems.length?`<div class="table-scroll"><table><thead><tr><th>No</th><th>Kategori</th><th>Bahan</th><th>Ukuran (cm)</th><th>Qty</th><th>Pemakaian</th><th>Sumber / Keterangan</th></tr></thead><tbody>${latestItems.map((x,i)=>`<tr><td class="gp-row-no">${i+1}</td><td>${categoryTag(x.category)}</td><td><b>${esc(x.material||'-')}</b></td><td>${x.category==='DTF + KAOS'?'-':`${fmt(x.width_cm)} × ${fmt(x.length_cm)}`}</td><td>${Number(x.qty)||0}${x.category==='DTF + KAOS'?' pcs':''}</td><td class="gp-usage">${x.category==='DTF + KAOS'?`${Number(x.qty)||0} PCS`:x.category==='DTF'?`60 × ${fmt(reportDtfRollMeters(x))} m`:`${fmt(reportArea(x))} m²`}</td><td>${esc(x.material_source||'Bahan Toko')}${x.notes?' · '+esc(x.notes):''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Belum ada rincian pekerjaan pada laporan ini.</p>';
 
  const materialTotals=(()=>{
   const map=new Map();
@@ -402,6 +405,7 @@ return [...map.values()];
     <div class="gp-metric"><small>OUTDOOR</small><b>${fmt(latestItems.filter(x=>x.category==='Outdoor').reduce((s,x)=>s+reportArea(x),0))} m²</b></div>
     <div class="gp-metric"><small>INDOOR</small><b>${fmt(latestItems.filter(x=>x.category==='Indoor').reduce((s,x)=>s+reportArea(x),0))} m²</b></div>
     <div class="gp-metric"><small>ROLL DTF 60 CM</small><b>60 × ${fmt(latestDtfRoll)} m</b></div>
+    <div class="gp-metric"><small>DTF + KAOS</small><b>${latestShirtPcs} PCS</b></div>
    </div>
 
    <div class="gp-report-actions">
@@ -431,6 +435,7 @@ return [...map.values()];
     <div class="gp-metric"><small>OUTDOOR</small><b>${fmt(selectedOut)} m²</b></div>
     <div class="gp-metric"><small>INDOOR</small><b>${fmt(selectedIn)} m²</b></div>
     <div class="gp-metric"><small>ROLL DTF 60 CM</small><b>60 × ${fmt(selectedDtf)} m</b></div>
+    <div class="gp-metric"><small>DTF + KAOS</small><b>${selectedShirts} PCS</b></div>
   </div>
   <h3>Rincian Pemakaian Bahan</h3>
   
@@ -520,9 +525,8 @@ $('#view').onchange=(e)=>{
 function tableReports(rows){
  if(!rows.length)return '<p class="empty">Belum ada laporan produksi.</p>';
 
- const dtfLength=(items)=>items
-  .filter(x=>x.category==='DTF')
-  .reduce((s,x)=>s+(Number(x.length_cm)||0)*(Number(x.qty)||0),0)/100;
+ const dtfLength=(items)=>items.filter(x=>x.category==='DTF').reduce((s,x)=>s+reportDtfRollMeters(x),0);
+ const shirtPcs=(items)=>items.filter(x=>x.category==='DTF + KAOS').reduce((s,x)=>s+(Number(x.qty)||0),0);
 
  const totals=rows.reduce((a,r)=>{
   const items=r.production_items||[];
@@ -532,8 +536,9 @@ function tableReports(rows){
    if(x.category==='DTF')a.dtf+=(Number(x.length_cm)||0)*(Number(x.qty)||0)/100;
   });
   a.jobs+=items.length;
+  a.shirts+=shirtPcs(items);
   return a;
- },{out:0,inn:0,dtf:0,jobs:0});
+ },{out:0,inn:0,dtf:0,jobs:0,shirts:0});
 
  const detailHTML=(items)=>items.length?`
   <div class="gp-archive-details">
@@ -543,8 +548,8 @@ function tableReports(rows){
      <span class="gp-detail-category ${x.category==='Outdoor'?'out':x.category==='Indoor'?'in':'dtf'}">${esc(x.category)}</span>
      <span class="gp-detail-material">${esc(x.material||'-')}</span>
      <span>${fmt(x.width_cm)} × ${fmt(x.length_cm)} cm</span>
-     <span>${Number(x.qty)||0} lbr</span>
-     <strong>${x.category==='DTF'
+     <span>${Number(x.qty)||0} ${x.category==='DTF + KAOS'?'pcs':'lbr'}</span>
+     <strong>${x.category==='DTF + KAOS'?`${Number(x.qty)||0} PCS`:x.category==='DTF'
       ?`60 × ${fmt(Number(x.length_cm)*Number(x.qty)/100)} m`
       :`${fmt(reportArea(x))} m²`}</strong>
     </div>
@@ -719,6 +724,7 @@ function tableReports(rows){
     <div class="out"><small>TOTAL OUTDOOR</small><b>${fmt(totals.out)} m²</b></div>
     <div class="inn"><small>TOTAL INDOOR</small><b>${fmt(totals.inn)} m²</b></div>
     <div class="dtf"><small>TOTAL DTF · ROLL 60 CM</small><b>60 × ${fmt(totals.dtf)} m</b></div>
+    <div class="jobs"><small>DTF + KAOS</small><b>${totals.shirts} PCS</b></div>
     <div class="jobs"><small>JUMLAH PEKERJAAN</small><b>${totals.jobs}</b></div>
    </div>
    ${desktop}
