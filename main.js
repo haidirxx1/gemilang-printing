@@ -262,9 +262,10 @@ const selectedShirts=selectedItems.filter(x=>x.category==='DTF + KAOS').reduce((
 const map=new Map();
 selectedItems.filter(x=>!['dtf','dtf + kaos'].includes(String(x.category||'').trim().toLowerCase())).forEach(x=>{
 const key=(x.category||'-')+'|'+(x.material||'-')+'|'+(x.material_source||'Bahan Toko');
-const v=map.get(key)||{category:x.category,material:x.material,source:x.material_source||'Bahan Toko',qty:0,amount:0};
+const v=map.get(key)||{category:x.category,material:x.material,source:x.material_source||'Bahan Toko',qty:0,amount:0,notes:[]};
 v.qty+=Number(x.qty)||0;
 v.amount+=x.category==='DTF'?reportDtfRollMeters(x):reportArea(x);
+if(x.notes&&!v.notes.includes(x.notes))v.notes.push(x.notes);
 map.set(key,v);
 });
 return [...map.values()];
@@ -441,7 +442,7 @@ return [...map.values()];
   </div>
   <h3>Rincian Pemakaian Bahan</h3>
   
-${selectedMaterials.length ? `<div class="gp-metrics">${selectedMaterials.map(x=>`<div class="gp-metric"><small>${x.category}</small><b>${x.material}</b><small>${x.qty} lembar · ${esc(x.source)} · ${fmt(x.amount)} ${x.category==='DTF'?'m':'m²'}</small></div>`).join('')}</div>` : '<p class="empty">Belum ada pemakaian bahan bulan ini.</p>'}
+${selectedMaterials.length ? `<div class="gp-metrics">${selectedMaterials.map(x=>`<div class="gp-metric"><small>${x.category}</small><b>${x.material}</b><small>${x.qty} lembar · ${esc(x.source)} · ${fmt(x.amount)} ${x.category==='DTF'?'m':'m²'}${x.notes.length?' · '+esc(x.notes.join(', ')):''}</small></div>`).join('')}</div>` : '<p class="empty">Belum ada pemakaian bahan bulan ini.</p>'}
 
 </section>
   <section class="gp-chart">
@@ -1009,7 +1010,7 @@ function renderInput(reportToEdit=reportBeingEdited){
    el('qty').value=x.qty;
    el('material-source').value=x.material_source||'Bahan Toko';
    el('customer-note').value=x.notes||'';
-   el('customer-note-field').style.display=el('material-source').value==='Bahan Customer'?'':'none';
+   el('customer-note-field').style.display=(x.category==='DTF + KAOS'||el('material-source').value==='Bahan Customer')?'':'none';
    el('add-job').textContent='SIMPAN PERUBAHAN';
    updateArea();
    el('input-message').innerHTML='<div class="alert">Mode edit pekerjaan '+(i+1)+'. Ubah ukuran lalu simpan perubahan.</div>';
