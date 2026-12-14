@@ -1,18 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
 <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17191f"/><stop offset=".55" stop-color="#050608"/><stop offset="1" stop-color="#20232b"/></linearGradient>
-  <linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#f12626"/><stop offset=".18" stop-color="#ff9d00"/><stop offset=".35" stop-color="#ffe000"/><stop offset=".52" stop-color="#25c65b"/><stop offset=".7" stop-color="#00a9ef"/><stop offset=".86" stop-color="#3154df"/><stop offset="1" stop-color="#cf36b8"/></linearGradient>
-  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff36a"/><stop offset=".48" stop-color="#ffd500"/><stop offset="1" stop-color="#d89c00"/></linearGradient>
-  <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff4b4b"/><stop offset="1" stop-color="#c90018"/></linearGradient>
-  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff36a"/><stop offset=".5" stop-color="#ffd500"/><stop offset="1" stop-color="#e2ae00"/></linearGradient>
+  <linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#252525"/><stop offset=".18" stop-color="#e52b35"/><stop offset=".34" stop-color="#f6c900"/><stop offset=".52" stop-color="#21a85a"/><stop offset=".7" stop-color="#1596d2"/><stop offset=".86" stop-color="#344fc0"/><stop offset="1" stop-color="#9b4ca5"/></linearGradient>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
 </defs>
-<rect width="1024" height="1024" rx="210" fill="url(#bg)"/>
-<circle cx="512" cy="512" r="450" fill="none" stroke="#555b66" stroke-width="7" opacity=".45"/>
-<!-- compact central mark kept inside Android adaptive-icon safe area -->
-<path d="M512 220 L760 660 L264 660 Z" fill="url(#gold)" stroke="#050505" stroke-width="22" stroke-linejoin="round"/>
-<path d="M512 260 L714 626 L310 626 Z" fill="none" stroke="#fff3a0" stroke-width="5" opacity=".8"/>
-<path d="M300 630 Q512 720 730 620" fill="none" stroke="#f7c900" stroke-width="17" stroke-linecap="round"/>
-<text x="512" y="610" text-anchor="middle" font-family="Arial Black, DejaVu Sans, sans-serif" font-size="260" font-weight="900" letter-spacing="-19" fill="url(#red)" stroke="#080808" stroke-width="27" paint-order="stroke fill">GM</text>
-<text x="512" y="778" text-anchor="middle" font-family="Arial Black, DejaVu Sans, sans-serif" font-size="91" font-weight="900" letter-spacing="1" fill="url(#rainbow)" stroke="#080808" stroke-width="13" paint-order="stroke fill">PRINTING</text>
-<path d="M330 824 H694" stroke="url(#gold)" stroke-width="12" stroke-linecap="round"/>
+<!-- Logo tile matches the white, gold-edged mark shown in the dashboard header. -->
+<rect x="65" y="65" width="894" height="894" rx="175" fill="#fff" stroke="#e3b900" stroke-width="24"/>
+<rect x="82" y="82" width="860" height="860" rx="160" fill="none" stroke="#fff2a0" stroke-width="8"/>
+<!-- Gold triangular emblem -->
+<path d="M512 210 L862 690 H162 Z" fill="url(#gold)" stroke="#111" stroke-width="30" stroke-linejoin="round"/>
+<path d="M512 260 L795 654 H229 Z" fill="none" stroke="#fff1a0" stroke-width="8" opacity=".8"/>
+<!-- GM lettering -->
+<text x="512" y="645" text-anchor="middle" font-family="Arial Black, DejaVu Sans, sans-serif" font-size="350" font-weight="900" letter-spacing="-22" fill="#c91f2d" stroke="#fff" stroke-width="25" paint-order="stroke fill">GM</text>
+<text x="512" y="790" text-anchor="middle" font-family="Arial Black, DejaVu Sans, sans-serif" font-size="105" font-weight="900" letter-spacing="2" fill="url(#rainbow)" stroke="#fff" stroke-width="8" paint-order="stroke fill">PRINTING</text>
 </svg>
