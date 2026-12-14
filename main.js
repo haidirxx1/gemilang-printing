@@ -272,9 +272,9 @@ return [...map.values()];
 
  const materialTotals=(()=>{
   const map=new Map();
-  latestItems.forEach(x=>{
-   const key=(x.category||'-')+'|'+(x.material||'-');
-   const cur=map.get(key)||{category:x.category,material:x.material,qty:0,amount:0};
+  latestItems.filter(x=>x.category!=='DTF + KAOS').forEach(x=>{
+   const key=(x.category||'-')+'|'+(x.material||'-')+'|'+(x.material_source||'Bahan Toko');
+   const cur=map.get(key)||{category:x.category,material:x.material,source:x.material_source||'Bahan Toko',qty:0,amount:0};
    cur.qty+=Number(x.qty)||0;
    cur.amount+=x.category==='DTF'?reportDtfRollMeters(x):reportArea(x);
    map.set(key,cur);
@@ -282,7 +282,7 @@ return [...map.values()];
   return [...map.values()];
  })();
 
- const materialSummary=materialTotals.length?`<div class="gp-material-summary">${materialTotals.map(x=>`<div class="gp-material-row"><div>${categoryTag(x.category)}<b>${esc(x.material||'-')}</b><small>${x.qty} lembar</small></div><strong>${x.category==='DTF'?`60 × ${fmt(x.amount)} m`:`${fmt(x.amount)} m²`}</strong></div>`).join('')}</div>`:'';
+ const materialSummary=materialTotals.length?`<div class="gp-material-summary">${materialTotals.map(x=>`<div class="gp-material-row"><div>${categoryTag(x.category)}<b>${esc(x.material||'-')}</b><small>${x.qty} lembar · ${esc(x.source)}</small></div><strong>${x.category==='DTF'?`60 × ${fmt(x.amount)} m`:`${fmt(x.amount)} m²`}</strong></div>`).join('')}</div>`:'';
 
  $('#view').innerHTML=`<style>
  #view .gp-dashboard{max-width:1200px;margin:0 auto;display:grid;gap:18px}
@@ -550,7 +550,7 @@ function tableReports(rows){
      <span>${x.category==='DTF + KAOS'?'-':`${fmt(x.width_cm)} × ${fmt(x.length_cm)} cm`}</span>
      <span>${Number(x.qty)||0} ${x.category==='DTF + KAOS'?'pcs':'lbr'}</span>
      <strong>${x.category==='DTF + KAOS'?`${Number(x.qty)||0} PCS`:x.category==='DTF'
-      ?`60 × ${fmt(Number(x.length_cm)*Number(x.qty)/100)} m`
+      ?`60 × ${fmt(reportDtfRollMeters(x))} m`
       :`${fmt(reportArea(x))} m²`}</strong>
     </div>
    `).join('')}
@@ -764,7 +764,7 @@ async function handleReportAction(action,id){
 
  if(action==='edit'){
   const {data,error}=await supabase.from('production_reports')
-   .select('id,report_no,report_date,production_items(id,category,material,width_cm,length_cm,qty,area_m2)')
+   .select('id,report_no,report_date,production_items(id,category,material,width_cm,length_cm,qty,area_m2,material_source,notes)')
    .eq('id',id)
    .single();
 
