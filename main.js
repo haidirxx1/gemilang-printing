@@ -747,18 +747,41 @@ function renderArchive(){
     <p class="muted">Ringkasan dan rincian seluruh laporan produksi.</p>
    </div>
   </div>
-  ${tableReports(reports)}
+  <div class="gp-archive-search" style="margin:0 0 14px;padding:14px;background:#fff;border:1px solid #e5ece8;border-radius:14px">
+   <label for="archive-search" style="display:block;font-size:12px;font-weight:750;color:#52635a;margin-bottom:7px">PENCARIAN CEPAT</label>
+   <input id="archive-search" type="search" autocomplete="off" placeholder="Cari nomor laporan, tanggal, bahan, kategori, ukuran, keterangan..." style="width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid #dce6e0;border-radius:10px;font:inherit">
+   <small id="archive-search-count" style="display:block;margin-top:8px;color:#718078">${reports.length} laporan tersimpan</small>
+  </div>
+  <div id="archive-results">${tableReports(reports)}</div>
  `;
 
- document.querySelectorAll('[data-report-edit]').forEach(b=>{
-  b.onclick=()=>handleReportAction('edit',b.dataset.reportEdit);
- });
-
- document.querySelectorAll('[data-report-delete]').forEach(b=>{
-  b.onclick=()=>handleReportAction('delete',b.dataset.reportDelete);
- });
+ const search=$('#archive-search');
+ const results=$('#archive-results');
+ const count=$('#archive-search-count');
+ const bindActions=()=>{
+  document.querySelectorAll('[data-report-edit]').forEach(b=>{
+   b.onclick=()=>handleReportAction('edit',b.dataset.reportEdit);
+  });
+  document.querySelectorAll('[data-report-delete]').forEach(b=>{
+   b.onclick=()=>handleReportAction('delete',b.dataset.reportDelete);
+  });
+ };
+ const searchableText=(r)=>{
+  const fields=[r.report_no,r.report_date,dateText(r.report_date)];
+  (r.production_items||[]).forEach(x=>{
+   fields.push(x.category,x.material,x.width_cm,x.length_cm,x.qty,x.material_source,x.notes);
+  });
+  return fields.join(' ').toLocaleLowerCase('id-ID');
+ };
+ search.oninput=()=>{
+  const q=search.value.trim().toLocaleLowerCase('id-ID');
+  const matches=q?reports.filter(r=>searchableText(r).includes(q)):reports;
+  count.textContent=q?`Ditemukan ${matches.length} dari ${reports.length} laporan`:`${reports.length} laporan tersimpan`;
+  results.innerHTML=matches.length?tableReports(matches):'<div class="empty" style="padding:24px;text-align:center">Tidak ada laporan yang cocok dengan pencarian.</div>';
+  bindActions();
+ };
+ bindActions();
 }
-
 
 /* PROSES EDIT DAN HAPUS */
 async function handleReportAction(action,id){
