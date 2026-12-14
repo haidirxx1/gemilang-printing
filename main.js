@@ -14,7 +14,7 @@ const today = () => {
  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 };
 
-let session=null, profile=null, page='dashboard', reports=[], rowCounter=0, selectedReportIndex=0;
+let session=null, profile=null, page='dashboard', reports=[], pendingReports=[], rowCounter=0, selectedReportIndex=0;
 let pendingAction=null;
 let reportBeingEdited=null;
 let selectedDashboardMonth=null, selectedDashboardYear=null;
@@ -74,7 +74,7 @@ function appView(){
   </div>
 
   <nav>
-   ${[['dashboard','▦','Dashboard'],...(canCreateProduction()?[['input','＋','Input Produksi']]:!session?[['login','↪','Login Petugas']]:[]),['archive','▤','Arsip Laporan']].map(([p,i,t])=>`<button data-page="${p}" class="${page===p?'active':''}">${i} ${t}</button>`).join('')}
+   ${[['dashboard','▦','Dashboard'],...(canCreateProduction()?[['input','＋','Input Produksi']]:!session?[['login','↪','Login Petugas']]:[]),...(isOwner()?[['review','✓','Pemeriksaan Laporan']]:[]),['archive','▤','Arsip Laporan']].map(([p,i,t])=>`<button data-page="${p}" class="${page===p?'active':''}">${i} ${t}</button>`).join('')}
   </nav>
 
   <div class="sidebottom">
@@ -86,7 +86,7 @@ function appView(){
  <main class="main">
   <header>
    <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Buka menu">☰</button>
-   <b>${page==='dashboard'?'Dashboard':page==='input'?'Input Produksi':'Arsip Laporan'}</b>
+   <b>${page==='dashboard'?'Dashboard':page==='input'?'Input Produksi':page==='review'?'Pemeriksaan Laporan':'Arsip Laporan'}</b>
    <span class="pill">${session?'LOGIN AKTIF':'AKSES PUBLIK'}</span>
   </header>
   <section class="content" id="view"></section>
@@ -139,9 +139,9 @@ async function loadProfile(){
 function isActiveOperator(){ return Boolean(session&&profile?.active===true&&['owner','employee'].includes(profile?.role)); }
 function isOwner(){ return Boolean(session&&profile?.active===true&&profile?.role==='owner'); }
 function canCreateProduction(){ return isActiveOperator(); }
-function archiveActions(reportId,label='Edit'){
+function archiveActions(reportId,label='Edit',status='approved'){
  return isOwner()
-  ? `<button type="button" class="gp-edit-btn" data-report-edit="${esc(reportId)}">✎ ${label}</button><button type="button" class="gp-delete-btn" data-report-delete="${esc(reportId)}">▤ Hapus</button>`
+  ? `${status==='pending'?`<button type="button" class="primary" data-report-approve="${esc(reportId)}">✓ Setujui</button>`:''}<button type="button" class="gp-edit-btn" data-report-edit="${esc(reportId)}">✎ ${label}</button><button type="button" class="gp-delete-btn" data-report-delete="${esc(reportId)}">▤ Hapus</button>`
   : '<span class="muted">Akses lihat saja</span>';
 }
 
@@ -159,9 +159,14 @@ async function loadPage(){
   renderInput();
   return;
  }
+ if(page==='review'&&!isOwner()){
+  page='dashboard';
+  appView();
+  return;
+ }
 
  const {data,error}=await supabase.from('production_reports')
-  .select('id,report_no,report_date,created_at,production_items(id,category,material,product_type,width_cm,length_cm,qty,area_m2,material_source,notes)')
+  .select('id,report_no,report_date,created_at,approval_status,created_by,approved_at,production_items(id,category,material,product_type,width_cm,length_cm,qty,area_m2,material_source,notes)')
   .order('report_date',{ascending:false})
   .order('created_at',{ascending:false});
 
@@ -170,8 +175,14 @@ async function loadPage(){
   return;
  }
 
- reports=data||[];
+ const allReports=data||[];
+ pendingReports=allReports.filter(r=>r.approval_status==='pending');
+ reports=allReports.filter(r=>r.approval_status==='approved');
 
+ if(page==='review'){
+  renderReview();
+  return;
+ }
  if(page==='archive'){
   renderArchive();
   return;
@@ -697,7 +708,7 @@ function tableReports(rows){
          </details>
         </td>
         <td>
-         <div class="gp-archive-actions">${archiveActions(r.id)}</div>
+         <div class="gp-archive-actions">${archiveActions(r.id,'Edit',r.approval_status)}</div>
         </td>
        </tr>`;
       }).join('')}
@@ -725,7 +736,7 @@ function tableReports(rows){
       ${detailHTML(items)}
      </details>
 
-     <div class="gp-archive-actions">${archiveActions(r.id,"Edit Laporan")}</div>
+     <div class="gp-archive-actions">${archiveActions(r.id,"Edit Laporan",r.approval_status)}</div>
     </article>`;
    }).join('')}
   </div>`;
@@ -845,6 +856,9 @@ function renderArchive(){
   document.querySelectorAll('[data-report-delete]').forEach(b=>{
    b.onclick=()=>handleReportAction('delete',b.dataset.reportDelete);
   });
+  document.querySelectorAll('[data-report-approve]').forEach(b=>{
+   b.onclick=()=>approveReport(b.dataset.reportApprove);
+  });
  };
  const searchableText=(r)=>{
   const fields=[r.report_no,r.report_date,dateText(r.report_date)];
@@ -861,6 +875,37 @@ function renderArchive(){
   bindActions();
  };
  bindActions();
+}
+
+function renderReview(){
+ const rows=pendingReports;
+ $('#view').innerHTML=`
+  <div class="gp-archive-heading">
+   <div>
+    <p class="eyebrow">KHUSUS PEMILIK</p>
+    <h1>Pemeriksaan Laporan</h1>
+    <p class="muted">Periksa dan koreksi kiriman petugas. Hanya laporan yang disetujui masuk ke Dashboard dan Arsip resmi.</p>
+   </div>
+   <span class="pill">${rows.length} MENUNGGU</span>
+  </div>
+  <div id="review-results">${tableReports(rows)}</div>
+  ${rows.length?'<p class="muted" style="margin-top:14px">Periksa rincian dan lakukan koreksi melalui tombol Edit Laporan sebelum menekan Setujui.</p>':''}
+ `;
+ document.querySelectorAll('[data-report-edit]').forEach(b=>b.onclick=()=>handleReportAction('edit',b.dataset.reportEdit));
+ document.querySelectorAll('[data-report-delete]').forEach(b=>b.onclick=()=>handleReportAction('delete',b.dataset.reportDelete));
+ document.querySelectorAll('[data-report-approve]').forEach(b=>b.onclick=()=>approveReport(b.dataset.reportApprove));
+}
+
+async function approveReport(id){
+ if(!isOwner()){alert('Hanya pemilik yang dapat menyetujui laporan.');return;}
+ const report=pendingReports.find(r=>r.id===id);
+ if(!report)return;
+ if(!confirm(`Setujui laporan #${report.report_no}? Laporan akan masuk Dashboard dan Arsip resmi.`))return;
+ const {error}=await supabase.from('production_reports').update({approval_status:'approved',approved_by:session.user.id,approved_at:new Date().toISOString()}).eq('id',id);
+ if(error){alert('Gagal menyetujui laporan: '+error.message);return;}
+ alert(`Laporan #${report.report_no} berhasil disetujui dan masuk laporan resmi.`);
+ page='review';
+ appView();
 }
 
 /* PROSES EDIT DAN HAPUS */
@@ -1290,29 +1335,18 @@ function renderInput(reportToEdit=reportBeingEdited){
     reportId=reportToEdit.id;
 
    }else{
-    const {data:rep,error}=await supabase.from('production_reports')
+    const ins=await supabase.from('production_reports')
+     .insert({
+      report_no:no,
+      report_date:date,
+      created_by:session.user.id,
+      approval_status:'pending'
+     })
      .select('id')
-     .eq('report_no',no)
-     .eq('report_date',date)
-     .maybeSingle();
+     .single();
 
-    if(error)throw error;
-
-    if(rep){
-     reportId=rep.id;
-    }else{
-     const ins=await supabase.from('production_reports')
-      .insert({
-       report_no:no,
-       report_date:date,
-       created_by:session.user.id
-      })
-      .select('id')
-      .single();
-
-     if(ins.error)throw ins.error;
-     reportId=ins.data.id;
-    }
+    if(ins.error)throw ins.error;
+    reportId=ins.data.id;
    }
 
    const items=jobs.map(x=>({...x,report_id:reportId,created_by:session.user.id,width_cm:x.category==='DTF + KAOS'?null:x.width_cm,length_cm:x.category==='DTF + KAOS'?null:x.length_cm}));
@@ -1320,12 +1354,12 @@ function renderInput(reportToEdit=reportBeingEdited){
    const result=await supabase.from('production_items').insert(items);
    if(result.error)throw result.error;
 
-   alert(reportToEdit?'Laporan berhasil diperbarui.':'Laporan berhasil disimpan.');
+   alert(reportToEdit?'Perubahan laporan berhasil disimpan. Status persetujuan tetap menunggu.':'Laporan berhasil dikirim ke pemilik untuk diperiksa. Laporan belum masuk Dashboard dan Arsip resmi.');
 
    jobs=[];
    editing=-1;
    reportBeingEdited=null;
-   page='archive';
+   page=reportToEdit?'review':'input';
    appView();
 
   }catch(error){
