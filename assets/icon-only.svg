@@ -7,10 +7,12 @@
 <!-- Logo tile matches the white, gold-edged mark shown in the dashboard header. -->
 <rect x="65" y="65" width="894" height="894" rx="175" fill="#fff" stroke="#e3b900" stroke-width="24"/>
 <rect x="82" y="82" width="860" height="860" rx="160" fill="none" stroke="#fff2a0" stroke-width="8"/>
+<g transform="translate(512 512) scale(0.85) translate(-512 -512)">
 <!-- Gold triangular emblem -->
 <path d="M512 210 L862 690 H162 Z" fill="url(#gold)" stroke="#111" stroke-width="30" stroke-linejoin="round"/>
 <path d="M512 260 L795 654 H229 Z" fill="none" stroke="#fff1a0" stroke-width="8" opacity=".8"/>
 <!-- GM lettering -->
 <text x="512" y="645" text-anchor="middle" font-family="Arial Black, DejaVu Sans, sans-serif" font-size="350" font-weight="900" letter-spacing="-22" fill="#c91f2d" stroke="#fff" stroke-width="25" paint-order="stroke fill">GM</text>
 <text x="512" y="790" text-anchor="middle" font-family="Arial Black, DejaVu Sans, sans-serif" font-size="105" font-weight="900" letter-spacing="2" fill="url(#rainbow)" stroke="#fff" stroke-width="8" paint-order="stroke fill">PRINTING</text>
+</g>
 </svg>
