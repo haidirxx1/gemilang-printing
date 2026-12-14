@@ -924,7 +924,8 @@ function renderInput(reportToEdit=reportBeingEdited){
   length_cm:x.length_cm==null?null:Number(x.length_cm),
   qty:Number(x.qty),
   material_source:x.material_source||'Bahan Toko',
-  notes:x.notes||''
+  notes:x.notes||'',
+  product_type:x.product_type||'Cetak Biasa'
  }));
  let editing=-1, category='Outdoor';
 
@@ -998,7 +999,8 @@ function renderInput(reportToEdit=reportBeingEdited){
    </div>
 
    <div class="gp-fields">
-    <label id="material-field">Bahan<select id="material"></select></label>
+    <label id="product-type-field">Jenis produk<select id="product-type"><option value="Cetak Biasa">Cetak Biasa</option><option value="X-Banner">X-Banner</option></select></label>
+    <label id="material-field">Bahan cetak yang dipakai<select id="material"></select></label>
     <label>Sumber Bahan<select id="material-source"><option value="Bahan Toko">Bahan Toko</option><option value="Bahan Customer">Bahan Customer</option></select></label>
     <label id="customer-note-field" style="display:none">Keterangan (opsional)<input id="customer-note" type="text" placeholder="Contoh: Bahan customer (fosfor)"></label>
     <label id="qty-field">Jumlah (lembar)<input id="qty" type="number" min="1" step="1" value="1"></label>
@@ -1039,6 +1041,7 @@ function renderInput(reportToEdit=reportBeingEdited){
   category=cat;
   document.querySelectorAll('[data-cat]').forEach(b=>b.classList.toggle('active',b.dataset.cat===cat));
   el('material').innerHTML=materialsFor(cat).map(m=>`<option>${esc(m)}</option>`).join('');
+  el('product-type-field').style.display=(cat==='Outdoor'||cat==='Indoor')?'':'none';
   const shirt=cat==='DTF + KAOS';
   ['width-field','length-field','material-field'].forEach(id=>el(id).style.display=shirt?'none':'');
   el('area-label').textContent=shirt?'Jumlah kaos':'Luas pekerjaan';
@@ -1106,6 +1109,7 @@ function renderInput(reportToEdit=reportBeingEdited){
    editing=i;
    setCategory(x.category);
    el('material').value=x.material||'Kaos';
+   el('product-type').value=x.product_type||'Cetak Biasa';
    el('width').value=x.width_cm??'';
    el('length').value=x.length_cm??'';
    el('qty').value=x.qty;
@@ -1226,7 +1230,7 @@ function renderInput(reportToEdit=reportBeingEdited){
   }
 
   const source=el('material-source').value;
-  const item={category,material:shirt?'Kaos':el('material').value,width_cm:shirt?null:w,length_cm:shirt?null:l,qty:q,material_source:source,notes:el('customer-note').value.trim()};
+  const item={category,material:shirt?'Kaos':el('material').value,product_type:(!shirt&&(category==='Outdoor'||category==='Indoor'))?el('product-type').value:'Cetak Biasa',width_cm:shirt?null:w,length_cm:shirt?null:l,qty:q,material_source:source,notes:el('customer-note').value.trim()};
 
   if(editing>=0){
    jobs[editing]=item;
