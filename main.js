@@ -397,35 +397,34 @@ return [...map.values()];
   #view .gp-print-report th:nth-child(5),#view .gp-print-report td:nth-child(5){width:7%!important}
   #view .gp-print-report th:nth-child(6),#view .gp-print-report td:nth-child(6){width:15%!important}
   #view .gp-print-report th:nth-child(7),#view .gp-print-report td:nth-child(7){width:26%!important}
-  /* SATU LAPORAN LENGKAP DALAM SATU LEMBAR A4 */
+  /* CETAK A4: PROFESIONAL, JELAS, DAN RINGKAS */
   #view .gp-print-report{
-   zoom:.82!important;width:121.95%!important;max-width:none!important;
-   height:auto!important;max-height:281mm!important;overflow:hidden!important;
-   box-sizing:border-box!important;break-after:page!important;page-break-after:always!important;
-   break-inside:avoid!important;page-break-inside:avoid!important;
+   zoom:1!important;transform:none!important;width:100%!important;max-width:100%!important;
+   height:auto!important;max-height:none!important;overflow:visible!important;
+   box-sizing:border-box!important;break-inside:avoid!important;page-break-inside:avoid!important;
   }
-  #view .gp-print-brand{padding-bottom:5px!important;margin-bottom:6px!important;gap:1px!important}
-  #view .gp-print-brand strong{font-size:16px!important}
-  #view .gp-print-brand span{font-size:8px!important}
-  #view .gp-latest-top{margin-bottom:6px!important}
-  #view .gp-latest-top h2{font-size:14px!important;margin:0!important}
-  #view .gp-latest-top .eyebrow{font-size:8px!important;margin-bottom:3px!important}
-  #view .gp-sub{font-size:8px!important}
+  #view .gp-print-brand{padding-bottom:8px!important;margin-bottom:9px!important;gap:2px!important}
+  #view .gp-print-brand strong{font-size:20px!important;letter-spacing:.8px!important}
+  #view .gp-print-brand span{font-size:9px!important}
+  #view .gp-latest-top{margin-bottom:8px!important}
+  #view .gp-latest-top h2{font-size:18px!important;margin:0 0 3px!important}
+  #view .gp-latest-top .eyebrow{font-size:9px!important;margin-bottom:3px!important}
+  #view .gp-sub{font-size:9px!important}
   #view .gp-report-nav{display:none!important}
-  #view .gp-metrics{gap:4px!important;margin:6px 0 8px!important}
-  #view .gp-metric{padding:5px!important;border-radius:4px!important}
-  #view .gp-metric small{font-size:7px!important;margin-bottom:2px!important}
-  #view .gp-metric b{font-size:10px!important;line-height:1.1!important}
-  #view .gp-section-title,#view .gp-material-title{font-size:10px!important;margin:6px 0 4px!important}
-  #view .gp-print-report .table-scroll{border-radius:4px!important}
-  #view .gp-print-report table{font-size:7px!important}
-  #view .gp-print-report th,#view .gp-print-report td{font-size:7px!important;padding:3px 3px!important;line-height:1.05!important}
-  #view .gp-print-report .gp-cat-tag{font-size:6px!important;padding:2px 3px!important}
-  #view .gp-material-summary{gap:3px!important}
-  #view .gp-material-row{padding:3px 5px!important;border-radius:3px!important}
-  #view .gp-material-row>div{gap:4px!important}
-  #view .gp-material-row b,#view .gp-material-row strong{font-size:7px!important}
-  #view .gp-material-row small{font-size:6px!important}
+  #view .gp-metrics{gap:6px!important;margin:9px 0 12px!important}
+  #view .gp-metric{padding:8px!important;border-radius:6px!important}
+  #view .gp-metric small{font-size:8px!important;margin-bottom:3px!important}
+  #view .gp-metric b{font-size:12px!important;line-height:1.15!important}
+  #view .gp-section-title,#view .gp-material-title{font-size:12px!important;margin:9px 0 6px!important}
+  #view .gp-print-report .table-scroll{border-radius:6px!important}
+  #view .gp-print-report table{font-size:9px!important}
+  #view .gp-print-report th,#view .gp-print-report td{font-size:9px!important;padding:6px 5px!important;line-height:1.2!important}
+  #view .gp-print-report .gp-cat-tag{font-size:8px!important;padding:2px 4px!important}
+  #view .gp-material-summary{gap:4px!important}
+  #view .gp-material-row{padding:5px 7px!important;border-radius:5px!important}
+  #view .gp-material-row>div{gap:5px!important}
+  #view .gp-material-row b,#view .gp-material-row strong{font-size:9px!important}
+  #view .gp-material-row small{font-size:8px!important}
   #view .gp-print-report *{box-sizing:border-box!important}
   #view .gp-print-report thead th{background:#edf4f0!important}
  }
