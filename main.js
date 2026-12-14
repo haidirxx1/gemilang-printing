@@ -260,7 +260,7 @@ const selectedShirts=selectedItems.filter(x=>x.category==='DTF + KAOS').reduce((
  const selectedMaterials=(()=>{
 const map=new Map();
 selectedItems.filter(x=>!['dtf','dtf + kaos'].includes(String(x.category||'').trim().toLowerCase())).forEach(x=>{
-const key=(x.category||'-')+'|'+(x.material||'-');
+const key=(x.category||'-')+'|'+(x.material||'-')+'|'+(x.material_source||'Bahan Toko');
 const v=map.get(key)||{category:x.category,material:x.material,source:x.material_source||'Bahan Toko',qty:0,amount:0};
 v.qty+=Number(x.qty)||0;
 v.amount+=x.category==='DTF'?reportDtfRollMeters(x):reportArea(x);
@@ -533,7 +533,7 @@ function tableReports(rows){
   items.forEach(x=>{
    if(x.category==='Outdoor')a.out+=reportArea(x);
    if(x.category==='Indoor')a.inn+=reportArea(x);
-   if(x.category==='DTF')a.dtf+=(Number(x.length_cm)||0)*(Number(x.qty)||0)/100;
+   if(x.category==='DTF')a.dtf+=reportDtfRollMeters(x);
   });
   a.jobs+=items.length;
   a.shirts+=shirtPcs(items);
@@ -547,7 +547,7 @@ function tableReports(rows){
      <b>${i+1}.</b>
      <span class="gp-detail-category ${x.category==='Outdoor'?'out':x.category==='Indoor'?'in':'dtf'}">${esc(x.category)}</span>
      <span class="gp-detail-material">${esc(x.material||'-')}</span>
-     <span>${fmt(x.width_cm)} × ${fmt(x.length_cm)} cm</span>
+     <span>${x.category==='DTF + KAOS'?'-':`${fmt(x.width_cm)} × ${fmt(x.length_cm)} cm`}</span>
      <span>${Number(x.qty)||0} ${x.category==='DTF + KAOS'?'pcs':'lbr'}</span>
      <strong>${x.category==='DTF + KAOS'?`${Number(x.qty)||0} PCS`:x.category==='DTF'
       ?`60 × ${fmt(Number(x.length_cm)*Number(x.qty)/100)} m`
@@ -840,7 +840,7 @@ function renderInput(reportToEdit=reportBeingEdited){
  #production-input label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:650;color:#52645c;min-width:0}
  #production-input input,#production-input select{box-sizing:border-box;width:100%;height:44px;border:1px solid #d9e3de;border-radius:10px;background:#fff;padding:0 12px;font:inherit;font-size:15px;color:#20332b;outline:none}
  #production-input input:focus,#production-input select:focus{border-color:#159b80;box-shadow:0 0 0 3px rgba(21,155,128,.12)}
- #production-input .gp-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+ #production-input .gp-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}
  #production-input .gp-category{height:48px;border-radius:11px;font-weight:750;letter-spacing:.2px}
  #production-input .gp-category.active{background:#078d75;color:#fff;border:1px solid #078d75;box-shadow:0 4px 10px rgba(7,141,117,.16)}
  #production-input .gp-category:not(.active){background:#f5f8f6;color:#53645c;border:1px solid #e1e9e4}
@@ -896,7 +896,7 @@ function renderInput(reportToEdit=reportBeingEdited){
     <label id="material-field">Bahan<select id="material"></select></label>
     <label>Sumber Bahan<select id="material-source"><option value="Bahan Toko">Bahan Toko</option><option value="Bahan Customer">Bahan Customer</option></select></label>
     <label id="customer-note-field" style="display:none">Keterangan Bahan Customer<input id="customer-note" type="text" placeholder="Keterangan opsional"></label>
-    <label>Jumlah (lembar)<input id="qty" type="number" min="1" step="1" value="1"></label>
+    <label id="qty-field">Jumlah (lembar)<input id="qty" type="number" min="1" step="1" value="1"></label>
     <label id="width-field">Lebar (cm)<input id="width" type="number" min="0.1" step="0.1" placeholder="Contoh: 100"></label>
     <label id="length-field">Panjang (cm)<input id="length" type="number" min="0.1" step="0.1" placeholder="Contoh: 150"></label>
    </div>
@@ -937,6 +937,7 @@ function renderInput(reportToEdit=reportBeingEdited){
   const shirt=cat==='DTF + KAOS';
   ['width-field','length-field','material-field'].forEach(id=>el(id).style.display=shirt?'none':'');
   el('area-label').textContent=shirt?'Jumlah kaos':'Luas pekerjaan';
+  el('qty-field').firstChild.textContent=shirt?'Jumlah kaos (PCS)':'Jumlah (lembar)';
   el('area-preview').textContent=shirt?`${num('qty')} PCS`:fmt(area())+' m²';
   el('width').required=!shirt; el('length').required=!shirt;
   el('customer-note-field').style.display=el('material-source').value==='Bahan Customer'?'':'none';
@@ -955,7 +956,8 @@ function renderInput(reportToEdit=reportBeingEdited){
  }
 
  function renderCart(){
-  const dtf=jobs.filter(x=>x.category==='DTF').reduce((s,x)=>s+x.width_cm*x.length_cm*x.qty/10000,0);
+  const dtf=jobs.filter(x=>x.category==='DTF').reduce((s,x)=>s+(Number(x.width_cm)||0)*(Number(x.length_cm)||0)*x.qty/10000,0);
+  const shirtPcs=jobs.filter(x=>x.category==='DTF + KAOS').reduce((s,x)=>s+x.qty,0);
 
   el('job-count').textContent=jobs.length+' pekerjaan';
 
@@ -963,19 +965,21 @@ function renderInput(reportToEdit=reportBeingEdited){
    <div><small>Outdoor</small><b>${fmt(sum('Outdoor'))} m²</b></div>
    <div><small>Indoor</small><b>${fmt(sum('Indoor'))} m²</b></div>
    <div><small>DTF</small><b>${fmt(dtf)} m²</b></div>
-   <div><small>Roll DTF 60 cm</small><b>60 × ${fmt(dtf/0.6)} m</b></div>`;
+   <div><small>Roll DTF 60 cm</small><b>60 × ${fmt(dtf/0.6)} m</b></div>
+   <div><small>DTF + KAOS</small><b>${shirtPcs} PCS</b></div>`;
 
   el('cart-list').innerHTML=jobs.length?`
    <table class="gp-cart-table">
-    <thead><tr><th class="gp-num">No</th><th>Kategori</th><th>Bahan</th><th>Ukuran (cm)</th><th class="gp-qty">Qty</th><th class="gp-area-cell">Luas (m²)</th><th class="gp-actions">Aksi</th></tr></thead>
+    <thead><tr><th class="gp-num">No</th><th>Kategori</th><th>Bahan</th><th>Ukuran (cm)</th><th class="gp-qty">Qty</th><th class="gp-area-cell">Pemakaian</th><th>Sumber / Keterangan</th><th class="gp-actions">Aksi</th></tr></thead>
     <tbody>${jobs.map((x,i)=>`
      <tr>
       <td class="gp-num">${i+1}</td>
       <td><b>${esc(x.category)}</b></td>
-      <td>${esc(x.material)}</td>
-      <td>${fmt(x.width_cm)} × ${fmt(x.length_cm)}</td>
-      <td class="gp-qty">${x.qty}</td>
-      <td class="gp-area-cell"><b>${fmt(x.width_cm*x.length_cm*x.qty/10000)}</b></td>
+      <td>${esc(x.material||'Kaos')}</td>
+      <td>${x.category==='DTF + KAOS'?'-':`${fmt(x.width_cm)} × ${fmt(x.length_cm)}`}</td>
+      <td class="gp-qty">${x.qty}${x.category==='DTF + KAOS'?' pcs':''}</td>
+      <td class="gp-area-cell"><b>${x.category==='DTF + KAOS'?`${x.qty} PCS`:x.category==='DTF'?`60 × ${fmt((Number(x.width_cm)||0)*(Number(x.length_cm)||0)*x.qty/10000/0.6)} m`:`${fmt((Number(x.width_cm)||0)*(Number(x.length_cm)||0)*x.qty/10000)} m²`}</b></td>
+      <td>${esc(x.material_source||'Bahan Toko')}${x.notes?' · '+esc(x.notes):''}</td>
       <td class="gp-actions">
        <button type="button" class="ghost" data-edit="${i}">Edit</button>
        <button type="button" class="ghost" data-del="${i}">Hapus</button>
