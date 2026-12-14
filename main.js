@@ -257,6 +257,7 @@ const selectedOut=selectedItems.filter(x=>x.category==='Outdoor').reduce((s,x)=>
 const selectedIn=selectedItems.filter(x=>x.category==='Indoor').reduce((s,x)=>s+reportArea(x),0);
 const selectedDtf=selectedItems.filter(x=>x.category==='DTF').reduce((s,x)=>s+reportDtfRollMeters(x),0);
 const selectedShirts=selectedItems.filter(x=>x.category==='DTF + KAOS').reduce((s,x)=>s+(Number(x.qty)||0),0);
+ const selectedCustomerArea=selectedItems.filter(x=>x.material_source==='Bahan Customer'&&x.category!=='DTF + KAOS').reduce((s,x)=>s+reportArea(x),0);
  const selectedMaterials=(()=>{
 const map=new Map();
 selectedItems.filter(x=>!['dtf','dtf + kaos'].includes(String(x.category||'').trim().toLowerCase())).forEach(x=>{
@@ -405,7 +406,7 @@ return [...map.values()];
     <div class="gp-metric"><small>OUTDOOR</small><b>${fmt(latestItems.filter(x=>x.category==='Outdoor').reduce((s,x)=>s+reportArea(x),0))} m²</b></div>
     <div class="gp-metric"><small>INDOOR</small><b>${fmt(latestItems.filter(x=>x.category==='Indoor').reduce((s,x)=>s+reportArea(x),0))} m²</b></div>
     <div class="gp-metric"><small>ROLL DTF 60 CM</small><b>60 × ${fmt(latestDtfRoll)} m</b></div>
-    <div class="gp-metric"><small>DTF + KAOS</small><b>${latestShirtPcs} PCS</b></div>
+    ${latestShirtPcs>0?`<div class="gp-metric"><small>DTF + KAOS</small><b>${latestShirtPcs} PCS</b></div>`:''}
    </div>
 
    <div class="gp-report-actions">
@@ -435,7 +436,8 @@ return [...map.values()];
     <div class="gp-metric"><small>OUTDOOR</small><b>${fmt(selectedOut)} m²</b></div>
     <div class="gp-metric"><small>INDOOR</small><b>${fmt(selectedIn)} m²</b></div>
     <div class="gp-metric"><small>ROLL DTF 60 CM</small><b>60 × ${fmt(selectedDtf)} m</b></div>
-    <div class="gp-metric"><small>DTF + KAOS</small><b>${selectedShirts} PCS</b></div>
+    ${selectedShirts>0?`<div class="gp-metric"><small>DTF + KAOS (PCS)</small><b>${selectedShirts} PCS</b></div>`:''}
+    ${selectedCustomerArea>0?`<div class="gp-metric"><small>BAHAN CUSTOMER</small><b>${fmt(selectedCustomerArea)} m²</b></div>`:''}
   </div>
   <h3>Rincian Pemakaian Bahan</h3>
   
@@ -725,7 +727,7 @@ function tableReports(rows){
     <div class="out"><small>TOTAL OUTDOOR</small><b>${fmt(totals.out)} m²</b></div>
     <div class="inn"><small>TOTAL INDOOR</small><b>${fmt(totals.inn)} m²</b></div>
     <div class="dtf"><small>TOTAL DTF · ROLL 60 CM</small><b>60 × ${fmt(totals.dtf)} m</b></div>
-    <div class="jobs"><small>DTF + KAOS</small><b>${totals.shirts} PCS</b></div>
+    ${totals.shirts>0?`<div class="jobs"><small>DTF + KAOS (PCS)</small><b>${totals.shirts} PCS</b></div>`:''}
     <div class="jobs"><small>JUMLAH PEKERJAAN</small><b>${totals.jobs}</b></div>
    </div>
    ${desktop}
@@ -896,7 +898,7 @@ function renderInput(reportToEdit=reportBeingEdited){
    <div class="gp-fields">
     <label id="material-field">Bahan<select id="material"></select></label>
     <label>Sumber Bahan<select id="material-source"><option value="Bahan Toko">Bahan Toko</option><option value="Bahan Customer">Bahan Customer</option></select></label>
-    <label id="customer-note-field" style="display:none">Keterangan Bahan Customer<input id="customer-note" type="text" placeholder="Keterangan opsional"></label>
+    <label id="customer-note-field" style="display:none">Keterangan (opsional)<input id="customer-note" type="text" placeholder="Contoh: Bahan customer (fosfor)"></label>
     <label id="qty-field">Jumlah (lembar)<input id="qty" type="number" min="1" step="1" value="1"></label>
     <label id="width-field">Lebar (cm)<input id="width" type="number" min="0.1" step="0.1" placeholder="Contoh: 100"></label>
     <label id="length-field">Panjang (cm)<input id="length" type="number" min="0.1" step="0.1" placeholder="Contoh: 150"></label>
@@ -941,7 +943,7 @@ function renderInput(reportToEdit=reportBeingEdited){
   el('qty-field').firstChild.textContent=shirt?'Jumlah kaos (PCS)':'Jumlah (lembar)';
   el('area-preview').textContent=shirt?`${num('qty')} PCS`:fmt(area())+' m²';
   el('width').required=!shirt; el('length').required=!shirt;
-  el('customer-note-field').style.display=el('material-source').value==='Bahan Customer'?'':'none';
+  el('customer-note-field').style.display=(shirt||el('material-source').value==='Bahan Customer')?'':'none';
  }
 
  function area(){
@@ -1101,7 +1103,7 @@ function renderInput(reportToEdit=reportBeingEdited){
  };
 
  document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>setCategory(b.dataset.cat));
- el('material-source').onchange=()=>{el('customer-note-field').style.display=el('material-source').value==='Bahan Customer'?'':'none';};
+ el('material-source').onchange=()=>{el('customer-note-field').style.display=(category==='DTF + KAOS'||el('material-source').value==='Bahan Customer')?'':'none';};
  setCategory(category);
 
  // Isi bahan dan data keranjang saat membuka mode edit laporan
@@ -1122,7 +1124,7 @@ function renderInput(reportToEdit=reportBeingEdited){
   }
 
   const source=el('material-source').value;
-  const item={category,material:shirt?'Kaos':el('material').value,width_cm:shirt?null:w,length_cm:shirt?null:l,qty:q,material_source:source,notes:source==='Bahan Customer'?el('customer-note').value.trim():''};
+  const item={category,material:shirt?'Kaos':el('material').value,width_cm:shirt?null:w,length_cm:shirt?null:l,qty:q,material_source:source,notes:el('customer-note').value.trim()};
 
   if(editing>=0){
    jobs[editing]=item;
