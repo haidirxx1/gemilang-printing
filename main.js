@@ -74,7 +74,7 @@ function appView(){
   </div>
 
   <nav>
-   ${[['dashboard','▦','Dashboard'],...(canCreateProduction()?[['input','＋','Input Produksi']]:!session?[['login','↪','Login Petugas']]:[]),...(isOwner()?[['review','✓','Laporan Belum Disetujui']]:[]),['archive','▤','Arsip Laporan']].map(([p,i,t])=>`<button data-page="${p}" class="${page===p?'active':''}" style="display:flex;align-items:center;gap:8px">${i} ${t}${p==='review'?'<span id="pending-count" style="margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:20px;background:#e8f5f1;color:#16776f;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center">0</span>':''}</button>`).join('')}
+   ${[['dashboard','▦','Dashboard'],...(canCreateProduction()?[['input','＋','Input Produksi']]:!session?[['login','↪','Login Petugas']]:[]),...(isActiveOperator()?[['review','✓','Laporan Belum Disetujui']]:[]),['archive','▤','Arsip Laporan']].map(([p,i,t])=>`<button data-page="${p}" class="${page===p?'active':''}" style="display:flex;align-items:center;gap:8px">${i} ${t}${p==='review'?'<span id="pending-count" style="margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:20px;background:#e8f5f1;color:#16776f;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center">0</span>':''}</button>`).join('')}
   </nav>
 
   <div class="sidebottom">
@@ -159,7 +159,7 @@ async function loadPage(){
   renderInput();
   return;
  }
- if(page==='review'&&!isOwner()){
+ if(page==='review'&&!isActiveOperator()){
   page='dashboard';
   appView();
   return;
@@ -176,7 +176,7 @@ async function loadPage(){
  }
 
  const allReports=data||[];
- pendingReports=allReports.filter(r=>r.approval_status==='pending');
+ pendingReports=allReports.filter(r=>r.approval_status==='pending'&&(isOwner()||r.created_by===session?.user?.id));
  reports=allReports.filter(r=>r.approval_status==='approved');
  const pendingBadge=$('#pending-count');
  if(pendingBadge){pendingBadge.textContent=String(pendingReports.length);pendingBadge.style.display=pendingReports.length?'inline-flex':'none';}
@@ -884,14 +884,14 @@ function renderReview(){
  $('#view').innerHTML=`
   <div class="gp-archive-heading">
    <div>
-    <p class="eyebrow">KHUSUS PEMILIK</p>
-    <h1>Pemeriksaan Laporan</h1>
-    <p class="muted">Periksa dan koreksi kiriman petugas. Hanya laporan yang disetujui masuk ke Dashboard dan Arsip resmi.</p>
+    <p class="eyebrow">${isOwner()?'KHUSUS PEMILIK':'LAPORAN SAYA'}</p>
+    <h1>Laporan Belum Disetujui</h1>
+    <p class="muted">${isOwner()?'Periksa dan koreksi kiriman petugas. Hanya laporan yang disetujui masuk ke Dashboard dan Arsip resmi.':'Berikut laporan yang kamu kirim dan masih menunggu pemeriksaan pemilik. Kamu dapat melihat rincian, tetapi tidak dapat mengedit atau menyetujui.'}</p>
    </div>
    <span class="pill">${rows.length} MENUNGGU</span>
   </div>
   <div id="review-results">${tableReports(rows)}</div>
-  ${rows.length?'<p class="muted" style="margin-top:14px">Periksa rincian dan lakukan koreksi melalui tombol Edit Laporan sebelum menekan Setujui.</p>':''}
+  ${rows.length&&isOwner()?'<p class="muted" style="margin-top:14px">Periksa rincian dan lakukan koreksi melalui tombol Edit Laporan sebelum menekan Setujui.</p>':''}
  `;
  document.querySelectorAll('[data-report-edit]').forEach(b=>b.onclick=()=>handleReportAction('edit',b.dataset.reportEdit));
  document.querySelectorAll('[data-report-delete]').forEach(b=>b.onclick=()=>handleReportAction('delete',b.dataset.reportDelete));
