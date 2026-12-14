@@ -372,7 +372,16 @@ return [...map.values()];
   #view .gp-material-row b,#view .gp-material-row strong{font-size:9px!important}
   #view .gp-material-row small{font-size:8px!important}
   #view .gp-material-row strong{white-space:nowrap!important}
-  #view .gp-latest tbody tr{break-inside:avoid!important}
+  #view .gp-latest .table-scroll{height:auto!important;max-height:none!important;overflow:visible!important;display:block!important;break-inside:auto!important;page-break-inside:auto!important}
+  #view .gp-latest table{height:auto!important;max-height:none!important;display:table!important;table-layout:fixed!important;break-inside:auto!important;page-break-inside:auto!important}
+  #view .gp-latest thead{display:table-header-group!important}
+  #view .gp-latest tbody{display:table-row-group!important}
+  #view .gp-latest tr{height:auto!important;min-height:0!important;break-inside:avoid!important;page-break-inside:avoid!important}
+  #view .gp-latest th,#view .gp-latest td{height:auto!important;min-height:0!important;line-height:1.3!important;vertical-align:middle!important}
+  #view .gp-latest thead th{padding:8px 6px!important}
+  #view .gp-latest tbody td{padding:8px 6px!important}
+  #view .gp-material-summary{break-inside:auto!important;page-break-inside:auto!important}
+  #view .gp-material-row{break-inside:avoid!important;page-break-inside:avoid!important}
  }
  </style>
 
