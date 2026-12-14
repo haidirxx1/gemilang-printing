@@ -151,7 +151,7 @@ async function loadPage(){
  }
 
  const {data,error}=await supabase.from('production_reports')
-  .select('id,report_no,report_date,created_at,production_items(id,category,material,width_cm,length_cm,qty,area_m2)')
+  .select('id,report_no,report_date,created_at,production_items(id,category,material,width_cm,length_cm,qty,area_m2,material_source,notes)')
   .order('report_date',{ascending:false})
   .order('created_at',{ascending:false});
 
@@ -809,9 +809,11 @@ function renderInput(reportToEdit=reportBeingEdited){
  let jobs=(reportToEdit?.production_items||[]).map(x=>({
   category:x.category,
   material:x.material,
-  width_cm:Number(x.width_cm),
-  length_cm:Number(x.length_cm),
-  qty:Number(x.qty)
+  width_cm:x.width_cm==null?null:Number(x.width_cm),
+  length_cm:x.length_cm==null?null:Number(x.length_cm),
+  qty:Number(x.qty),
+  material_source:x.material_source||'Bahan Toko',
+  notes:x.notes||''
  }));
  let editing=-1, category='Outdoor';
 
@@ -819,7 +821,7 @@ function renderInput(reportToEdit=reportBeingEdited){
   ?['FL280','FL380','FL440','FL510 (Jerman)','Backlite','Vinyl','Vinyl Transparan','Albatros','Oneway']
   :cat==='Indoor'
    ?['Vinyl','Vinyl Transparan','Duratrans','Backlite','Albatros','PVC','Photo Paper','Oneway']
-   :['Petfilm'];
+   :cat==='DTF'?['Petfilm']:['Kaos'];
 
  $('#view').innerHTML=`<style>
  #production-input{width:100%;max-width:1040px;margin:0 auto;padding-bottom:24px;color:#172b27}
@@ -881,18 +883,21 @@ function renderInput(reportToEdit=reportBeingEdited){
     <button type="button" data-cat="Outdoor" class="gp-category active">OUTDOOR</button>
     <button type="button" data-cat="Indoor" class="gp-category">INDOOR</button>
     <button type="button" data-cat="DTF" class="gp-category">DTF</button>
+    <button type="button" data-cat="DTF + KAOS" class="gp-category">DTF + KAOS</button>
    </div>
 
    <div class="gp-fields">
-    <label>Bahan<select id="material"></select></label>
+    <label id="material-field">Bahan<select id="material"></select></label>
+    <label>Sumber Bahan<select id="material-source"><option value="Bahan Toko">Bahan Toko</option><option value="Bahan Customer">Bahan Customer</option></select></label>
+    <label id="customer-note-field" style="display:none">Keterangan Bahan Customer<input id="customer-note" type="text" placeholder="Keterangan opsional"></label>
     <label>Jumlah (lembar)<input id="qty" type="number" min="1" step="1" value="1"></label>
-    <label>Lebar (cm)<input id="width" type="number" min="0.1" step="0.1" placeholder="Contoh: 100"></label>
-    <label>Panjang (cm)<input id="length" type="number" min="0.1" step="0.1" placeholder="Contoh: 150"></label>
+    <label id="width-field">Lebar (cm)<input id="width" type="number" min="0.1" step="0.1" placeholder="Contoh: 100"></label>
+    <label id="length-field">Panjang (cm)<input id="length" type="number" min="0.1" step="0.1" placeholder="Contoh: 150"></label>
    </div>
 
    <div class="gp-addrow">
     <div class="gp-area">
-     <small>Luas pekerjaan</small>
+     <small id="area-label">Luas pekerjaan</small>
      <strong id="area-preview">0,00 m²</strong>
     </div>
     <button type="button" class="primary gp-add" id="add-job">＋ TAMBAH KE KERANJANG</button>
@@ -921,10 +926,14 @@ function renderInput(reportToEdit=reportBeingEdited){
 
  function setCategory(cat){
   category=cat;
-  document.querySelectorAll('[data-cat]').forEach(b=>{
-   b.classList.toggle('active',b.dataset.cat===cat);
-  });
+  document.querySelectorAll('[data-cat]').forEach(b=>b.classList.toggle('active',b.dataset.cat===cat));
   el('material').innerHTML=materialsFor(cat).map(m=>`<option>${esc(m)}</option>`).join('');
+  const shirt=cat==='DTF + KAOS';
+  ['width-field','length-field','material-field'].forEach(id=>el(id).style.display=shirt?'none':'');
+  el('area-label').textContent=shirt?'Jumlah kaos':'Luas pekerjaan';
+  el('area-preview').textContent=shirt?`${num('qty')} PCS`:fmt(area())+' m²';
+  el('width').required=!shirt; el('length').required=!shirt;
+  el('customer-note-field').style.display=el('material-source').value==='Bahan Customer'?'':'none';
  }
 
  function area(){
@@ -932,7 +941,7 @@ function renderInput(reportToEdit=reportBeingEdited){
  }
 
  function updateArea(){
-  el('area-preview').textContent=fmt(area())+' m²';
+  el('area-preview').textContent=category==='DTF + KAOS'?`${num('qty')} PCS`:fmt(area())+' m²';
  }
 
  function sum(cat){
@@ -1078,6 +1087,7 @@ function renderInput(reportToEdit=reportBeingEdited){
  };
 
  document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>setCategory(b.dataset.cat));
+ el('material-source').onchange=()=>{el('customer-note-field').style.display=el('material-source').value==='Bahan Customer'?'':'none';};
  setCategory(category);
 
  // Isi bahan dan data keranjang saat membuka mode edit laporan
@@ -1091,19 +1101,14 @@ function renderInput(reportToEdit=reportBeingEdited){
 
  el('add-job').onclick=()=>{
   const w=num('width'),l=num('length'),q=num('qty');
-
-  if(!(w>0&&l>0&&Number.isInteger(q)&&q>0)){
+  const shirt=category==='DTF + KAOS';
+  if(!(Number.isInteger(q)&&q>0)||(!shirt&&!(w>0&&l>0))){
    el('input-message').innerHTML='<div class="alert">Isi lebar, panjang, dan jumlah dengan benar.</div>';
    return;
   }
 
-  const item={
-   category,
-   material:el('material').value,
-   width_cm:w,
-   length_cm:l,
-   qty:q
-  };
+  const source=el('material-source').value;
+  const item={category,material:shirt?'Kaos':el('material').value,width_cm:shirt?null:w,length_cm:shirt?null:l,qty:q,material_source:source,notes:source==='Bahan Customer'?el('customer-note').value.trim():''};
 
   if(editing>=0){
    jobs[editing]=item;
@@ -1188,11 +1193,7 @@ function renderInput(reportToEdit=reportBeingEdited){
     }
    }
 
-   const items=jobs.map(x=>({
-    ...x,
-    report_id:reportId,
-    created_by:session.user.id
-   }));
+   const items=jobs.map(x=>({...x,report_id:reportId,created_by:session.user.id,width_cm:x.category==='DTF + KAOS'?null:x.width_cm,length_cm:x.category==='DTF + KAOS'?null:x.length_cm}));
 
    const result=await supabase.from('production_items').insert(items);
    if(result.error)throw result.error;
