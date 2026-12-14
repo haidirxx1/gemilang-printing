@@ -811,3 +811,13 @@ nav button.active{box-shadow:inset 3px 0 0 var(--gp-yellow)}
   #view .gp-print-logo{display:block!important;width:66px;height:48px;padding:2px;margin-bottom:2px;background:#fff;border:1px solid #e5e7eb;border-radius:5px;overflow:hidden}
   #view .gp-print-logo .gp-brand-svg{width:100%;height:100%}
 }
+
+/* Awalan lebar roll DTF tetap terlihat, tetapi lebih halus */
+#view .gp-dtf-prefix{
+  color:#a0a4ad!important;
+  opacity:.72;
+  font-size:.72em;
+  font-weight:500;
+  letter-spacing:.1px;
+  white-space:nowrap;
+}
