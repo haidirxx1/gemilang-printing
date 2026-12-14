@@ -74,7 +74,7 @@ function appView(){
   </div>
 
   <nav>
-   ${[['dashboard','▦','Dashboard'],...(canCreateProduction()?[['input','＋','Input Produksi']]:!session?[['login','↪','Login Petugas']]:[]),...(isOwner()?[['review','✓','Pemeriksaan Laporan']]:[]),['archive','▤','Arsip Laporan']].map(([p,i,t])=>`<button data-page="${p}" class="${page===p?'active':''}">${i} ${t}</button>`).join('')}
+   ${[['dashboard','▦','Dashboard'],...(canCreateProduction()?[['input','＋','Input Produksi']]:!session?[['login','↪','Login Petugas']]:[]),...(isOwner()?[['review','✓','Laporan Belum Disetujui']]:[]),['archive','▤','Arsip Laporan']].map(([p,i,t])=>`<button data-page="${p}" class="${page===p?'active':''}" style="display:flex;align-items:center;gap:8px">${i} ${t}${p==='review'?'<span id="pending-count" style="margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:20px;background:#e8f5f1;color:#16776f;font-size:11px;font-weight:800;align-items:center;justify-content:center">0</span>':''}</button>`).join('')}
   </nav>
 
   <div class="sidebottom">
@@ -178,6 +178,8 @@ async function loadPage(){
  const allReports=data||[];
  pendingReports=allReports.filter(r=>r.approval_status==='pending');
  reports=allReports.filter(r=>r.approval_status==='approved');
+ const pendingBadge=$('#pending-count');
+ if(pendingBadge){pendingBadge.textContent=String(pendingReports.length);pendingBadge.style.display=pendingReports.length?'inline-flex':'none';}
 
  if(page==='review'){
   renderReview();
