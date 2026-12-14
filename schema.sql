@@ -28,6 +28,7 @@ create table public.production_items (
   report_id uuid not null references public.production_reports(id) on delete cascade,
   category public.production_category not null,
   material text not null,
+  product_type text not null default 'Cetak Biasa',
   width_cm numeric(10,2) check(width_cm > 0),
   length_cm numeric(10,2) check(length_cm > 0),
   qty integer not null default 1 check(qty > 0),
