@@ -485,6 +485,7 @@ return [...map.values()];
 
   <section class="gp-latest gp-print-report">
    <div class="gp-print-brand">
+    <div class="gp-print-logo">${brandLogo()}</div>
     <strong>GEMILANG PRINTING</strong>
     <span>LAPORAN PRODUKSI HARIAN</span>
    </div>
