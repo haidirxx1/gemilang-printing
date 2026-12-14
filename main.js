@@ -504,7 +504,7 @@ return [...map.values()];
     <div class="gp-metric"><small>JUMLAH PEKERJAAN</small><b>${latestItems.length} item</b></div>
     <div class="gp-metric"><small>OUTDOOR</small><b>${fmt(latestItems.filter(x=>x.category==='Outdoor').reduce((s,x)=>s+reportArea(x),0))} m²</b></div>
     <div class="gp-metric"><small>INDOOR</small><b>${fmt(latestItems.filter(x=>x.category==='Indoor').reduce((s,x)=>s+reportArea(x),0))} m²</b></div>
-    <div class="gp-metric"><small>ROLL DTF 60 CM</small><b>60 × ${fmt(latestDtfRoll)} m</b></div>
+    <div class="gp-metric"><small>PANJANG ROLL DTF</small><b>${fmt(latestDtfRoll)} m</b></div>
     ${latestShirtPcs>0?`<div class="gp-metric"><small>DTF + KAOS</small><b>${latestShirtPcs} PCS</b></div>`:''}
    </div>
 
@@ -534,7 +534,7 @@ return [...map.values()];
     <div class="gp-metric"><small>JUMLAH LAPORAN</small><b>${selectedReports.length}</b></div>
     <div class="gp-metric"><small>OUTDOOR</small><b>${fmt(selectedOut)} m²</b></div>
     <div class="gp-metric"><small>INDOOR</small><b>${fmt(selectedIn)} m²</b></div>
-    <div class="gp-metric"><small>ROLL DTF 60 CM</small><b>60 × ${fmt(selectedDtf)} m</b></div>
+    <div class="gp-metric"><small>PANJANG ROLL DTF</small><b>${fmt(selectedDtf)} m</b></div>
     ${selectedShirts>0?`<div class="gp-metric"><small>DTF + KAOS (PCS)</small><b>${selectedShirts} PCS</b></div>`:''}
     ${selectedCustomerArea>0?`<div class="gp-metric"><small>BAHAN CUSTOMER</small><b>${fmt(selectedCustomerArea)} m²</b></div>`:''}
   </div>
