@@ -1,0 +1,15 @@
+{
+  "appId": "id.gemilangprinting.app",
+  "appName": "Gemilang Printing",
+  "webDir": "dist",
+  "server": {
+    "url": "https://gemilang-printing.vercel.app",
+    "cleartext": false,
+    "allowNavigation": [
+      "gemilang-printing.vercel.app"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
