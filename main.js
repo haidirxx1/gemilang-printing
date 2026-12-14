@@ -22,8 +22,18 @@ function shell(content){
  $('#app').innerHTML=content;
 }
 
+function brandLogo(){
+ return `<svg class="gp-brand-svg" viewBox="0 0 220 150" role="img" aria-label="Logo Gemilang Printing" xmlns="http://www.w3.org/2000/svg">
+  <path d="M110 5 L211 104 L9 104 Z" fill="#f4c900" stroke="#17191f" stroke-width="8" stroke-linejoin="round"/>
+  <text x="110" y="96" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="94" font-weight="900" fill="#cf202b" stroke="#fff" stroke-width="5" paint-order="stroke">GM</text>
+  <text x="110" y="137" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="27" font-weight="900" stroke="#fff" stroke-width="3" paint-order="stroke">
+   <tspan fill="#17191f">P</tspan><tspan fill="#d92b32">R</tspan><tspan fill="#f0c400">I</tspan><tspan fill="#159bd1">N</tspan><tspan fill="#159d68">T</tspan><tspan fill="#db278b">I</tspan><tspan fill="#159bd1">N</tspan><tspan fill="#9b5ca8">G</tspan>
+  </text>
+ </svg>`;
+}
+
 function loginView(message=''){
- shell(`<main class="login-wrap"><section class="login-card"><div class="logo">GP</div><p class="eyebrow">PRODUCTION MANAGEMENT SYSTEM</p><h1>GEMILANG PRINTING</h1><p class="muted">Login diperlukan untuk mengelola dan menyimpan produksi.</p>${message?`<div class="alert">${esc(message)}</div>`:''}<form id="login-form"><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="nama@email.com" required/><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required/><button class="primary full" type="submit">Masuk</button></form><button type="button" id="back-dashboard" class="ghost full" style="margin-top:12px">← Kembali ke Dashboard</button><small>Gunakan akun yang telah dibuat oleh pemilik sistem.</small></section></main>`);
+ shell(`<main class="login-wrap"><section class="login-card"><div class="logo gp-logo-box">${brandLogo()}</div><p class="eyebrow">PRODUCTION MANAGEMENT SYSTEM</p><h1>GEMILANG PRINTING</h1><p class="muted">Login diperlukan untuk mengelola dan menyimpan produksi.</p>${message?`<div class="alert">${esc(message)}</div>`:''}<form id="login-form"><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="nama@email.com" required/><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required/><button class="primary full" type="submit">Masuk</button></form><button type="button" id="back-dashboard" class="ghost full" style="margin-top:12px">← Kembali ke Dashboard</button><small>Gunakan akun yang telah dibuat oleh pemilik sistem.</small></section></main>`);
 
  $('#login-form').addEventListener('submit', async e=>{
   e.preventDefault();
@@ -66,7 +76,7 @@ function appView(){
 
  <aside class="side" id="app-sidebar">
   <div class="brand">
-   <div class="logo smalllogo">GP</div>
+   <div class="logo smalllogo gp-logo-box">${brandLogo()}</div>
    <div>
     <b>GEMILANG PRINTING</b>
     <small>PRODUCTION SYSTEM</small>
@@ -455,7 +465,11 @@ return [...map.values()];
 
  <div class="gp-dashboard">
   <div class="gp-dash-head">
-   <div>
+   <div class="gp-dash-title-wrap">
+    <div class="gp-dashboard-brand">
+     <div class="gp-dashboard-logo">${brandLogo()}</div>
+     <div><strong>GEMILANG PRINTING</strong><small>SISTEM MANAJEMEN PRODUKSI</small></div>
+    </div>
     <p class="eyebrow">RINGKASAN OPERASIONAL</p>
     <h1>Dashboard Produksi</h1>
     <p>Pantau laporan terakhir dan perkembangan produksi bulanan.</p>
