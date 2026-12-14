@@ -439,7 +439,7 @@ return [...map.values()];
   </div>
   <h3>Rincian Pemakaian Bahan</h3>
   
-${selectedMaterials.length ? `<div class="gp-metrics">${selectedMaterials.map(x=>`<div class="gp-metric"><small>${x.category}</small><b>${x.material}</b><small>${x.qty} lembar · ${fmt(x.amount)} ${x.category==='DTF'?'m':'m²'}</small></div>`).join('')}</div>` : '<p class="empty">Belum ada pemakaian bahan bulan ini.</p>'}
+${selectedMaterials.length ? `<div class="gp-metrics">${selectedMaterials.map(x=>`<div class="gp-metric"><small>${x.category}</small><b>${x.material}</b><small>${x.qty} lembar · ${esc(x.source)} · ${fmt(x.amount)} ${x.category==='DTF'?'m':'m²'}</small></div>`).join('')}</div>` : '<p class="empty">Belum ada pemakaian bahan bulan ini.</p>'}
 
 </section>
   <section class="gp-chart">
@@ -549,6 +549,7 @@ function tableReports(rows){
      <span class="gp-detail-material">${esc(x.material||'-')}</span>
      <span>${x.category==='DTF + KAOS'?'-':`${fmt(x.width_cm)} × ${fmt(x.length_cm)} cm`}</span>
      <span>${Number(x.qty)||0} ${x.category==='DTF + KAOS'?'pcs':'lbr'}</span>
+     <span>${esc(x.material_source||'Bahan Toko')}${x.notes?' · '+esc(x.notes):''}</span>
      <strong>${x.category==='DTF + KAOS'?`${Number(x.qty)||0} PCS`:x.category==='DTF'
       ?`60 × ${fmt(reportDtfRollMeters(x))} m`
       :`${fmt(reportArea(x))} m²`}</strong>
@@ -1000,10 +1001,13 @@ function renderInput(reportToEdit=reportBeingEdited){
    const x=jobs[i];
    editing=i;
    setCategory(x.category);
-   el('material').value=x.material;
-   el('width').value=x.width_cm;
-   el('length').value=x.length_cm;
+   el('material').value=x.material||'Kaos';
+   el('width').value=x.width_cm??'';
+   el('length').value=x.length_cm??'';
    el('qty').value=x.qty;
+   el('material-source').value=x.material_source||'Bahan Toko';
+   el('customer-note').value=x.notes||'';
+   el('customer-note-field').style.display=el('material-source').value==='Bahan Customer'?'':'none';
    el('add-job').textContent='SIMPAN PERUBAHAN';
    updateArea();
    el('input-message').innerHTML='<div class="alert">Mode edit pekerjaan '+(i+1)+'. Ubah ukuran lalu simpan perubahan.</div>';
