@@ -821,3 +821,48 @@ nav button.active{box-shadow:inset 3px 0 0 var(--gp-yellow)}
   letter-spacing:.1px;
   white-space:nowrap;
 }
+
+/* GEMILANG PRINTING — GESER TABEL DI HP */
+#view .gp-latest .table-scroll{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+  touch-action:pan-x pan-y;
+  scrollbar-width:thin;
+  scrollbar-color:#aeb8b2 #edf1ef;
+}
+#view .gp-latest .table-scroll::before{
+  content:"Geser tabel ke kiri atau kanan untuk melihat kolom lainnya";
+  display:block;
+  position:sticky;
+  left:0;
+  width:max-content;
+  max-width:100%;
+  padding:7px 10px;
+  margin:0;
+  color:#737d77;
+  background:#f7f9f8;
+  border-bottom:1px solid #e8ece9;
+  font-size:10px;
+  line-height:1.4;
+  white-space:normal;
+}
+#view .gp-latest .table-scroll table{
+  display:table!important;
+  width:820px!important;
+  min-width:820px!important;
+  max-width:none!important;
+  table-layout:auto!important;
+  white-space:nowrap!important;
+}
+@media(min-width:601px){
+  #view .gp-latest .table-scroll table{
+    width:100%!important;
+    min-width:760px!important;
+    max-width:none!important;
+  }
+}
