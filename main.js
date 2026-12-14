@@ -485,11 +485,7 @@ $('#view').onchange=(e)=>{
 
  const dashSearch=$('#dashboard-report-search');
  const dashResults=$('#dashboard-report-results');
- const getSearchText=(r)=>{
-  const values=[r.report_no,r.report_date,dateText(r.report_date)];
-  (r.production_items||[]).forEach(x=>values.push(x.category,x.material,x.width_cm,x.length_cm,x.qty,x.material_source,x.notes));
-  return values.join(' ').toLocaleLowerCase('id-ID');
- };
+ const getSearchText=(r)=>[r.report_no,r.report_date,dateText(r.report_date)].join(' ').toLocaleLowerCase('id-ID');
  dashSearch.oninput=()=>{
   const q=dashSearch.value.trim().toLocaleLowerCase('id-ID');
   if(!q){dashResults.style.display='none';dashResults.innerHTML='';return;}
