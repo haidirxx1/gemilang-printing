@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="96" fill="#102b40"/>
+<path d="M256 48 458 258H54Z" fill="#f4c900" stroke="#17191f" stroke-width="18" stroke-linejoin="round"/>
+<text x="256" y="250" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="190" font-weight="900" fill="#cf202b" stroke="#fff" stroke-width="10" paint-order="stroke">GM</text>
+<text x="256" y="355" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="64" font-weight="900" fill="#fff">PRINTING</text>
+</svg>
