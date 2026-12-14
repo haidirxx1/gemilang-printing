@@ -505,7 +505,7 @@ $('#view').onchange=(e)=>{
    `DTF: 60 × ${fmt(latestDtfRoll)} m`,
    '',
    'RINCIAN PEKERJAAN',
-   ...latestItems.map((x,i)=>`${i+1}. ${x.category} | ${x.material} | ${fmt(x.width_cm)} × ${fmt(x.length_cm)} cm | ${x.qty} lbr | ${x.category==='DTF'?`60 × ${fmt(reportDtfRollMeters(x))} m`:`${fmt(reportArea(x))} m²`}`)
+   ...latestItems.map((x,i)=>`${i+1}. ${x.category} | ${x.material||'Kaos'} | ${x.category==='DTF + KAOS'?'':`${fmt(x.width_cm)} × ${fmt(x.length_cm)} cm | `}${x.qty} ${x.category==='DTF + KAOS'?'pcs':'lbr'} | ${x.category==='DTF + KAOS'?`${x.qty} PCS`:x.category==='DTF'?`60 × ${fmt(reportDtfRollMeters(x))} m`:`${fmt(reportArea(x))} m²`} | ${x.material_source||'Bahan Toko'}${x.notes?' | '+x.notes:''}`)
   ];
 
   try{
@@ -652,7 +652,7 @@ function tableReports(rows){
    #view .gp-archive-heading h1{margin:4px 0;font-size:clamp(25px,3vw,33px)}
    #view .gp-archive-heading p{margin:0;color:#718078;font-size:13px}
 
-   #view .gp-archive-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+   #view .gp-archive-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
    #view .gp-archive-summary>div{padding:16px;border-radius:14px;border:1px solid #e5ece8;background:#fff;min-width:0}
    #view .gp-archive-summary small{display:block;font-size:11px;font-weight:750;color:#718078;margin-bottom:7px}
    #view .gp-archive-summary b{display:block;font-size:19px;color:#173d32;overflow-wrap:anywhere}
