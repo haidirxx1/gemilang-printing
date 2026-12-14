@@ -51,7 +51,10 @@ jobs:
             for (const [density, size] of Object.entries(sizes)) {
               const dir = path.join('android/app/src/main/res', 'mipmap-' + density);
               fs.mkdirSync(dir, { recursive: true });
-              await sharp('assets/icon-only.png').resize(size, size, { fit: 'contain' }).png().toFile(path.join(dir, 'ic_launcher_foreground.png'));
+              // Replace both legacy launcher bitmaps and the adaptive foreground.
+              for (const name of ['ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png']) {
+                await sharp('assets/icon-only.png').resize(size, size, { fit: 'contain' }).png().toFile(path.join(dir, name));
+              }
             }
           })().catch(err => { console.error(err); process.exit(1); });
           NODE
