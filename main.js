@@ -506,8 +506,8 @@ $('#view').onchange=(e)=>{
    `Outdoor: ${fmt(latestItems.filter(x=>x.category==='Outdoor').reduce((s,x)=>s+reportArea(x),0))} m²`,
    `Indoor: ${fmt(latestItems.filter(x=>x.category==='Indoor').reduce((s,x)=>s+reportArea(x),0))} m²`,
    `DTF: 60 × ${fmt(latestDtfRoll)} m`,
-   `DTF + KAOS: ${latestShirtPcs} PCS`,
-   `BAHAN CUSTOMER: ${fmt(latestItems.filter(x=>x.material_source==='Bahan Customer'&&x.category!=='DTF + KAOS').reduce((sum,x)=>sum+reportArea(x),0))} m²`,
+   ...(latestShirtPcs>0?[`DTF + KAOS: ${latestShirtPcs} PCS`]:[]),
+   ...(latestItems.some(x=>x.material_source==='Bahan Customer'&&x.category!=='DTF + KAOS')?[`BAHAN CUSTOMER: ${fmt(latestItems.filter(x=>x.material_source==='Bahan Customer'&&x.category!=='DTF + KAOS').reduce((sum,x)=>sum+reportArea(x),0))} m²`]:[]),
    '',
    'RINCIAN PEKERJAAN',
    ...latestItems.map((x,i)=>`${i+1}. ${x.category} | ${x.material||'Kaos'} | ${x.category==='DTF + KAOS'?'':`${fmt(x.width_cm)} × ${fmt(x.length_cm)} cm | `}${x.qty} ${x.category==='DTF + KAOS'?'pcs':'lbr'} | ${x.category==='DTF + KAOS'?`${x.qty} PCS`:x.category==='DTF'?`60 × ${fmt(reportDtfRollMeters(x))} m`:`${fmt(reportArea(x))} m²`} | ${x.material_source||'Bahan Toko'}${x.notes?' | '+x.notes:''}`)
