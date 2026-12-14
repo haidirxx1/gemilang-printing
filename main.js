@@ -999,7 +999,7 @@ function renderInput(reportToEdit=reportBeingEdited){
    </div>
 
    <div class="gp-fields">
-    <label id="product-type-field">Jenis produk<select id="product-type"><option value="Cetak Biasa">Cetak Biasa</option><option value="X-Banner">X-Banner</option><option value="Roll Banner">Roll Banner</option><option value="Y-Banner">Y-Banner</option><option value="L-Banner">L-Banner</option><option value="Tripod Banner">Tripod Banner</option><option value="Backdrop">Backdrop</option><option value="Lainnya">Lainnya</option></select></label>
+    <label id="product-type-field">Jenis produk<select id="product-type"><option value="Cetak Biasa">Cetak Biasa</option><option value="Banner Polosan">Banner Polosan</option><option value="X-Banner">X-Banner</option><option value="Roll Banner">Roll Banner</option><option value="Y-Banner">Y-Banner</option><option value="L-Banner">L-Banner</option><option value="Tripod Banner">Tripod Banner</option><option value="Backdrop">Backdrop</option><option value="Lainnya">Lainnya</option></select></label>
     <label id="material-field">Bahan cetak yang dipakai<select id="material"></select></label>
     <label>Sumber Bahan<select id="material-source"><option value="Bahan Toko">Bahan Toko</option><option value="Bahan Customer">Bahan Customer</option></select></label>
     <label id="customer-note-field" style="display:none">Keterangan (opsional)<input id="customer-note" type="text" placeholder="Contoh: Bahan customer (fosfor)"></label>
