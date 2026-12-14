@@ -41,9 +41,20 @@ jobs:
           mkdir -p assets
           node -e "require('sharp')('assets/icon-only.svg').resize(1024,1024).png().toFile('assets/icon-only.png')"
           npx capacitor-assets generate --android
-          # Remove default adaptive launcher icons so Android uses the branded generated mipmap PNGs
-          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          # Replace Capacitor's default blue adaptive foreground with the Gemilang logo.
+          node <<'NODE'
+          const sharp = require('sharp');
+          const fs = require('fs');
+          const path = require('path');
+          const sizes = { ldpi: 36, mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
+          (async () => {
+            for (const [density, size] of Object.entries(sizes)) {
+              const dir = path.join('android/app/src/main/res', 'mipmap-' + density);
+              fs.mkdirSync(dir, { recursive: true });
+              await sharp('assets/icon-only.png').resize(size, size, { fit: 'contain' }).png().toFile(path.join(dir, 'ic_launcher_foreground.png'));
+            }
+          })().catch(err => { console.error(err); process.exit(1); });
+          NODE
           npm run build
           npx cap sync android
 
