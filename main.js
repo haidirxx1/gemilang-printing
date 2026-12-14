@@ -74,7 +74,7 @@ function appView(){
   </div>
 
   <nav>
-   ${[['dashboard','▦','Dashboard'],...(canCreateProduction()?[['input','＋','Input Produksi']]:!session?[['login','↪','Login Petugas']]:[]),...(isOwner()?[['review','✓','Laporan Belum Disetujui']]:[]),['archive','▤','Arsip Laporan']].map(([p,i,t])=>`<button data-page="${p}" class="${page===p?'active':''}" style="display:flex;align-items:center;gap:8px">${i} ${t}${p==='review'?'<span id="pending-count" style="margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:20px;background:#e8f5f1;color:#16776f;font-size:11px;font-weight:800;align-items:center;justify-content:center">0</span>':''}</button>`).join('')}
+   ${[['dashboard','▦','Dashboard'],...(canCreateProduction()?[['input','＋','Input Produksi']]:!session?[['login','↪','Login Petugas']]:[]),...(isOwner()?[['review','✓','Laporan Belum Disetujui']]:[]),['archive','▤','Arsip Laporan']].map(([p,i,t])=>`<button data-page="${p}" class="${page===p?'active':''}" style="display:flex;align-items:center;gap:8px">${i} ${t}${p==='review'?'<span id="pending-count" style="margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:20px;background:#e8f5f1;color:#16776f;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center">0</span>':''}</button>`).join('')}
   </nav>
 
   <div class="sidebottom">
@@ -86,7 +86,7 @@ function appView(){
  <main class="main">
   <header>
    <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Buka menu">☰</button>
-   <b>${page==='dashboard'?'Dashboard':page==='input'?'Input Produksi':page==='review'?'Pemeriksaan Laporan':'Arsip Laporan'}</b>
+   <b>${page==='dashboard'?'Dashboard':page==='input'?'Input Produksi':page==='review'?'Laporan Belum Disetujui':'Arsip Laporan'}</b>
    <span class="pill">${session?'LOGIN AKTIF':'AKSES PUBLIK'}</span>
   </header>
   <section class="content" id="view"></section>
