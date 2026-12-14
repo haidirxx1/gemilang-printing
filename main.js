@@ -382,6 +382,22 @@ return [...map.values()];
   #view .gp-latest tbody td{padding:8px 6px!important}
   #view .gp-material-summary{break-inside:auto!important;page-break-inside:auto!important}
   #view .gp-material-row{break-inside:avoid!important;page-break-inside:avoid!important}
+
+  /* RESET TOTAL TABEL MOBILE KHUSUS CETAK A4 */
+  #view .gp-print-report .table-scroll{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;border:1px solid #dfe7e2!important;break-inside:auto!important}
+  #view .gp-print-report table{display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important;white-space:normal!important;font-size:8px!important}
+  #view .gp-print-report thead{display:table-header-group!important;height:auto!important}
+  #view .gp-print-report tbody{display:table-row-group!important;height:auto!important;gap:0!important}
+  #view .gp-print-report tr{display:table-row!important;height:auto!important;min-height:0!important;max-height:none!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}
+  #view .gp-print-report th,#view .gp-print-report td{display:table-cell!important;height:auto!important;min-height:0!important;max-height:none!important;padding:5px 4px!important;margin:0!important;line-height:1.15!important;font-size:8px!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;vertical-align:middle!important}
+  #view .gp-print-report th:nth-child(1),#view .gp-print-report td:nth-child(1){width:4%!important}
+  #view .gp-print-report th:nth-child(2),#view .gp-print-report td:nth-child(2){width:13%!important}
+  #view .gp-print-report th:nth-child(3),#view .gp-print-report td:nth-child(3){width:15%!important}
+  #view .gp-print-report th:nth-child(4),#view .gp-print-report td:nth-child(4){width:20%!important}
+  #view .gp-print-report th:nth-child(5),#view .gp-print-report td:nth-child(5){width:7%!important}
+  #view .gp-print-report th:nth-child(6),#view .gp-print-report td:nth-child(6){width:15%!important}
+  #view .gp-print-report th:nth-child(7),#view .gp-print-report td:nth-child(7){width:26%!important}
+  #view .gp-print-report thead th{background:#edf4f0!important}
  }
  </style>
 
