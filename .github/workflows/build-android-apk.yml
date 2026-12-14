@@ -1,4 +1,5 @@
 name: Build Android APK
+# Rebuild APK after the latest dashboard update.
 
 on:
   workflow_dispatch:
