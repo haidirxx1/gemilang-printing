@@ -386,6 +386,12 @@ return [...map.values()];
    <button class="primary" id="add">＋ Input pekerjaan</button>
   </div>
 
+  <section class="gp-latest" style="padding:16px">
+   <label for="dashboard-report-search" style="display:block;font-size:12px;font-weight:800;color:#52635a;margin-bottom:8px">PENCARIAN CEPAT LAPORAN</label>
+   <input id="dashboard-report-search" type="search" autocomplete="off" placeholder="Cari nomor laporan, tanggal, bahan, ukuran, kategori, atau keterangan..." style="width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid #dce6e0;border-radius:10px;font:inherit">
+   <div id="dashboard-report-results" style="display:none;margin-top:10px;max-height:320px;overflow:auto"></div>
+  </section>
+
   <section class="gp-latest gp-print-report">
    <div class="gp-print-brand">
     <strong>GEMILANG PRINTING</strong>
@@ -477,6 +483,26 @@ $('#view').onchange=(e)=>{
   appView();
  };
 
+ const dashSearch=$('#dashboard-report-search');
+ const dashResults=$('#dashboard-report-results');
+ const getSearchText=(r)=>{
+  const values=[r.report_no,r.report_date,dateText(r.report_date)];
+  (r.production_items||[]).forEach(x=>values.push(x.category,x.material,x.width_cm,x.length_cm,x.qty,x.material_source,x.notes));
+  return values.join(' ').toLocaleLowerCase('id-ID');
+ };
+ dashSearch.oninput=()=>{
+  const q=dashSearch.value.trim().toLocaleLowerCase('id-ID');
+  if(!q){dashResults.style.display='none';dashResults.innerHTML='';return;}
+  const matches=reports.map((r,index)=>({r,index})).filter(item=>getSearchText(item.r).includes(q)).slice(0,30);
+  dashResults.style.display='block';
+  dashResults.innerHTML=matches.length?matches.map(({r,index})=>`<button type="button" data-dashboard-report="${index}" style="display:block;width:100%;text-align:left;padding:11px 12px;border:0;border-bottom:1px solid #edf1ee;background:#fff;cursor:pointer;color:#29483d"><b>#${esc(r.report_no)}</b> · ${dateText(r.report_date)}<small style="display:block;color:#718078;margin-top:3px">${(r.production_items||[]).length} pekerjaan · ${[...new Set((r.production_items||[]).map(x=>x.material).filter(Boolean))].join(', ')}</small></button>`).join(''):'<p class="empty" style="padding:12px">Tidak ada laporan yang cocok.</p>';
+ };
+ dashResults.onclick=(e)=>{
+  const btn=e.target.closest('[data-dashboard-report]');
+  if(!btn)return;
+  selectedReportIndex=Number(btn.dataset.dashboardReport);
+  renderDashboard();
+ };
  const newerBtn=$('#report-newer');
  if(newerBtn)newerBtn.onclick=()=>{
   if(selectedReportIndex>0){
