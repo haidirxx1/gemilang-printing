@@ -6,6 +6,7 @@ on:
     paths:
       - "capacitor.config.json"
       - ".github/workflows/build-android-apk.yml"
+      - "assets/icon-only.svg"
 
 jobs:
   build:
@@ -36,14 +37,11 @@ jobs:
         run: |
           npm install
           npm install @capacitor/core@^7 @capacitor/android@^7 @capacitor/cli@^7 @capacitor/assets@^3 sharp
+          npx cap add android
           mkdir -p assets
           node -e "require('sharp')('assets/icon-only.svg').resize(1024,1024).png().toFile('assets/icon-only.png')"
           npx capacitor-assets generate --android
           npm run build
-
-      - name: Create Android project
-        run: |
-          npx cap add android
           npx cap sync android
 
       - name: Build installable debug APK
