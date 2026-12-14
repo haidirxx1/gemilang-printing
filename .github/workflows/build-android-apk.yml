@@ -32,6 +32,7 @@ jobs:
       - name: Install dependencies and build web app
         run: |
           npm install
+          npm install @capacitor/core@^7 @capacitor/android@^7 @capacitor/cli@^7
           npm run build
 
       - name: Create Android project
