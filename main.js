@@ -203,10 +203,14 @@ async function loadPage(){
  renderDashboard();
 }
 
+function roundArea(value){
+ return Math.round((Number(value||0)+Number.EPSILON)*100)/100;
+}
+
 function aggregate(){
  let a={out:0,inn:0,dtf:0,shirts:0};
  reports.forEach(r=>(r.production_items||[]).forEach(x=>{
-  let n=Number(x.area_m2)||((Number(x.width_cm)*Number(x.length_cm)*Number(x.qty))/10000)||0;
+  let n=roundArea(Number(x.area_m2)||((Number(x.width_cm)*Number(x.length_cm)*Number(x.qty))/10000)||0);
   if(x.category==='Outdoor')a.out+=n;
   else if(x.category==='Indoor')a.inn+=n;
   else if(x.category==='DTF')a.dtf+=n;
@@ -216,7 +220,7 @@ function aggregate(){
 }
 
 function reportArea(item){
- return Number(item.area_m2)||((Number(item.width_cm)*Number(item.length_cm)*Number(item.qty))/10000)||0;
+ return roundArea(Number(item.area_m2)||((Number(item.width_cm)*Number(item.length_cm)*Number(item.qty))/10000)||0);
 }
 
 function reportDtfRollMeters(item){
@@ -1111,7 +1115,7 @@ function renderInput(reportToEdit=reportBeingEdited){
  }
 
  function area(){
-  return num('width')*num('length')*num('qty')/10000;
+  return roundArea(num('width')*num('length')*num('qty')/10000);
  }
 
  function updateArea(){
@@ -1119,11 +1123,11 @@ function renderInput(reportToEdit=reportBeingEdited){
  }
 
  function sum(cat){
-  return jobs.filter(x=>x.category===cat).reduce((s,x)=>s+x.width_cm*x.length_cm*x.qty/10000,0);
+  return jobs.filter(x=>x.category===cat).reduce((s,x)=>s+roundArea((Number(x.width_cm)||0)*(Number(x.length_cm)||0)*(Number(x.qty)||0)/10000),0);
  }
 
  function renderCart(){
-  const dtf=jobs.filter(x=>x.category==='DTF').reduce((s,x)=>s+(Number(x.width_cm)||0)*(Number(x.length_cm)||0)*x.qty/10000,0);
+  const dtf=sum('DTF');
   const shirtPcs=jobs.filter(x=>x.category==='DTF + KAOS').reduce((s,x)=>s+x.qty,0);
 
   el('job-count').textContent=jobs.length+' pekerjaan';
@@ -1145,7 +1149,7 @@ function renderInput(reportToEdit=reportBeingEdited){
       <td>${esc(x.product_type&&x.product_type!=='Cetak Biasa'?x.product_type+' · ':'')}${esc(x.material||'Kaos')}</td>
       <td>${x.category==='DTF + KAOS'?'-':`${fmt(x.width_cm)} × ${fmt(x.length_cm)}`}</td>
       <td class="gp-qty">${x.qty}${x.category==='DTF + KAOS'?' pcs':''}</td>
-      <td class="gp-area-cell"><b>${x.category==='DTF + KAOS'?`${x.qty} PCS`:x.category==='DTF'?`60 × ${fmt((Number(x.width_cm)||0)*(Number(x.length_cm)||0)*x.qty/10000/0.6)} m`:`${fmt((Number(x.width_cm)||0)*(Number(x.length_cm)||0)*x.qty/10000)} m²`}</b></td>
+      <td class="gp-area-cell"><b>${x.category==='DTF + KAOS'?`${x.qty} PCS`:x.category==='DTF'?`60 × ${fmt(roundArea((Number(x.width_cm)||0)*(Number(x.length_cm)||0)*x.qty/10000)/0.6)} m`:`${fmt(roundArea((Number(x.width_cm)||0)*(Number(x.length_cm)||0)*x.qty/10000))} m²`}</b></td>
       <td>${esc(x.material_source||'Bahan Toko')}${x.notes?' · '+esc(x.notes):''}</td>
       <td class="gp-actions">
        <button type="button" class="ghost" data-edit="${i}">Edit</button>
