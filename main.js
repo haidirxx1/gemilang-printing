@@ -206,7 +206,7 @@ async function loadPage(){
 function aggregate(){
  let a={out:0,inn:0,dtf:0,shirts:0};
  reports.forEach(r=>(r.production_items||[]).forEach(x=>{
-  let n=roundArea(Number(x.area_m2)||((Number(x.width_cm)*Number(x.length_cm)*Number(x.qty))/10000)||0);
+  let n=Number(x.area_m2)||((Number(x.width_cm)*Number(x.length_cm)*Number(x.qty))/10000)||0;
   if(x.category==='Outdoor')a.out+=n;
   else if(x.category==='Indoor')a.inn+=n;
   else if(x.category==='DTF')a.dtf+=n;
@@ -215,13 +215,8 @@ function aggregate(){
  return a;
 }
 
-function roundArea(value){
- return Math.round((Number(value||0)+Number.EPSILON)*100)/100;
-}
-
 function reportArea(item){
- const raw=Number(item.area_m2)||((Number(item.width_cm)*Number(item.length_cm)*Number(item.qty))/10000)||0;
- return roundArea(raw);
+ return Number(item.area_m2)||((Number(item.width_cm)*Number(item.length_cm)*Number(item.qty))/10000)||0;
 }
 
 function reportDtfRollMeters(item){
@@ -1116,7 +1111,7 @@ function renderInput(reportToEdit=reportBeingEdited){
  }
 
  function area(){
-  return roundArea(num('width')*num('length')*num('qty')/10000);
+  return num('width')*num('length')*num('qty')/10000;
  }
 
  function updateArea(){
@@ -1124,11 +1119,11 @@ function renderInput(reportToEdit=reportBeingEdited){
  }
 
  function sum(cat){
-  return jobs.filter(x=>x.category===cat).reduce((s,x)=>s+roundArea((Number(x.width_cm)||0)*(Number(x.length_cm)||0)*(Number(x.qty)||0)/10000),0);
+  return jobs.filter(x=>x.category===cat).reduce((s,x)=>s+x.width_cm*x.length_cm*x.qty/10000,0);
  }
 
  function renderCart(){
-  const dtf=sum('DTF');
+  const dtf=jobs.filter(x=>x.category==='DTF').reduce((s,x)=>s+(Number(x.width_cm)||0)*(Number(x.length_cm)||0)*x.qty/10000,0);
   const shirtPcs=jobs.filter(x=>x.category==='DTF + KAOS').reduce((s,x)=>s+x.qty,0);
 
   el('job-count').textContent=jobs.length+' pekerjaan';
