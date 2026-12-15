@@ -206,7 +206,7 @@ async function loadPage(){
 function aggregate(){
  let a={out:0,inn:0,dtf:0,shirts:0};
  reports.forEach(r=>(r.production_items||[]).forEach(x=>{
-  let n=Number(x.area_m2)||((Number(x.width_cm)*Number(x.length_cm)*Number(x.qty))/10000)||0;
+  let n=roundArea(Number(x.area_m2)||((Number(x.width_cm)*Number(x.length_cm)*Number(x.qty))/10000)||0);
   if(x.category==='Outdoor')a.out+=n;
   else if(x.category==='Indoor')a.inn+=n;
   else if(x.category==='DTF')a.dtf+=n;
