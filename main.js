@@ -523,7 +523,7 @@ ${selectedMaterials.length ? `<div class="gp-metrics">${selectedMaterials.map(x=
   </section>
 
   
- </div>`;<section class="gp-latest gp-print-report gp-latest-report">
+ <section class="gp-latest gp-print-report gp-latest-report">
    <div class="gp-print-brand">
     <div class="gp-print-logo">${brandLogo()}</div>
     <strong>GEMILANG PRINTING</strong>
@@ -559,6 +559,7 @@ ${selectedMaterials.length ? `<div class="gp-metrics">${selectedMaterials.map(x=
    ${materialSummary}
    `:'<p class="empty">Belum ada laporan produksi tersimpan.</p>'}
   </section>
+ </div>`;
 
 $('#view').onchange=(e)=>{
   if(e.target.id==='dashboard-month'){
