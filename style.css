@@ -1043,3 +1043,80 @@ body{background:var(--gp-paper)!important;color:#17213a!important}
   body{background:#fff!important}
   #view .gp-dash-head{display:none!important}
 }
+
+
+/* GEMILANG PRINTING — REDESAIN LAYOUT V2
+   Tampilan dashboard disusun ulang; fitur dan data tetap. */
+#view .gp-dashboard{
+  display:grid!important;
+  grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr)!important;
+  grid-template-areas:
+    "hero hero"
+    "search search"
+    "report report"
+    "monthly chart"!important;
+  align-items:start!important;
+  gap:20px!important;
+}
+#view .gp-dashboard > .gp-dash-head{grid-area:hero!important}
+#view .gp-dashboard > section:nth-of-type(1){grid-area:search!important}
+#view .gp-dashboard > .gp-print-report{grid-area:report!important}
+#view .gp-dashboard > section:nth-of-type(3){grid-area:monthly!important}
+#view .gp-dashboard > .gp-chart{grid-area:chart!important}
+#view .gp-dash-head{
+  min-height:174px!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;
+  gap:22px!important;
+  padding:24px 28px!important;
+  background:linear-gradient(115deg,#101d3b 0%,#182c55 68%,#223e68 100%)!important;
+  border-radius:20px!important;
+}
+#view .gp-dash-head:before{
+  background:linear-gradient(125deg,transparent 0 72%,rgba(213,31,42,.9) 72% 80%,#f4c400 80% 83%,transparent 83%)!important;
+}
+#view .gp-dashboard-brand{margin-bottom:12px!important}
+#view .gp-dash-head .eyebrow{margin-top:0!important}
+#view .gp-dash-head h1{font-size:32px!important}
+#view .gp-dash-head>#add{width:auto!important;min-width:180px!important}
+#view .gp-dashboard > section:nth-of-type(1){
+  display:grid!important;grid-template-columns:220px minmax(0,1fr)!important;
+  align-items:center!important;gap:16px!important;
+  padding:16px 20px!important;border-radius:15px!important;
+}
+#view .gp-dashboard > section:nth-of-type(1) label{margin:0!important;font-size:11px!important;letter-spacing:1px!important}
+#view .gp-dashboard > section:nth-of-type(1) input{min-height:48px!important}
+#view .gp-print-report{padding:22px!important}
+#view .gp-dashboard > section:nth-of-type(3),
+#view .gp-chart{height:100%!important;min-width:0!important}
+#view .gp-dashboard > section:nth-of-type(3) h2{font-size:18px!important}
+#view .gp-dashboard > section:nth-of-type(3) .gp-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#view .gp-dashboard > section:nth-of-type(3) .gp-metric{min-height:88px!important}
+#view .gp-dashboard > section:nth-of-type(3) h3{margin:20px 0 10px!important;color:#101d3b!important;font-size:14px!important}
+#view .gp-dashboard > section:nth-of-type(3) .gp-metrics:last-of-type{margin-top:10px!important}
+#view .gp-chart{padding:20px!important}
+#view .gp-chart-area{height:210px!important}
+@media(max-width:900px){
+ #view .gp-dashboard{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-areas:"hero" "search" "report" "monthly" "chart"!important;
+  gap:14px!important;
+ }
+ #view .gp-dash-head{grid-template-columns:minmax(0,1fr)!important;gap:14px!important;padding:19px!important}
+ #view .gp-dash-head>#add{width:100%!important}
+ #view .gp-dashboard > section:nth-of-type(1){grid-template-columns:1fr!important;gap:8px!important}
+ #view .gp-dashboard > section:nth-of-type(1) label{margin-bottom:2px!important}
+ #view .gp-print-report{padding:16px!important}
+ #view .gp-dashboard > section:nth-of-type(3) .gp-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #view .gp-chart-area{height:180px!important}
+}
+@media(max-width:480px){
+ #view .gp-dash-head{padding:16px!important;border-radius:16px!important}
+ #view .gp-dash-head h1{font-size:25px!important}
+ #view .gp-dashboard > section:nth-of-type(1){padding:14px!important}
+ #view .gp-print-report{padding:13px!important}
+ #view .gp-dashboard > section:nth-of-type(3) .gp-metric{padding:12px!important;min-height:82px!important}
+ #view .gp-dashboard > section:nth-of-type(3) .gp-metric b{font-size:17px!important}
+ #view .gp-chart{padding:14px!important}
+}
