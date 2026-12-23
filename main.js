@@ -487,43 +487,7 @@ return [...map.values()];
    <div id="dashboard-report-results" style="display:none;margin-top:10px;max-height:320px;overflow:auto"></div>
   </section>
 
-  <section class="gp-latest gp-print-report">
-   <div class="gp-print-brand">
-    <div class="gp-print-logo">${brandLogo()}</div>
-    <strong>GEMILANG PRINTING</strong>
-    <span>LAPORAN PRODUKSI HARIAN</span>
-   </div>
-
-   <div class="gp-latest-top">
-    <div>
-     <p class="eyebrow" style="margin:0 0 7px">${selectedReportIndex===0?'LAPORAN PRODUKSI TERBARU':'RIWAYAT LAPORAN PRODUKSI'}</p>
-     <h2>${latest?'Laporan #'+esc(latest.report_no):'Belum ada laporan'}</h2>
-     <span class="gp-sub">${latest?dateText(latest.report_date):'Laporan yang tersimpan akan muncul di sini.'}</span>
-    </div>
-    ${latest?`<div class="gp-report-nav"><button type="button" class="ghost" id="report-newer" ${selectedReportIndex===0?'disabled':''}>← Lebih baru</button><span>${selectedReportIndex+1} / ${reports.length}</span><button type="button" class="ghost" id="report-older" ${selectedReportIndex>=reports.length-1?'disabled':''}>Lebih lama →</button></div>`:''}
-   </div>
-
-   ${latest?`
-   <div class="gp-metrics">
-    <div class="gp-metric"><small>JUMLAH PEKERJAAN</small><b>${latestItems.length} item</b></div>
-    <div class="gp-metric"><small>OUTDOOR</small><b>${fmt(latestItems.filter(x=>x.category==='Outdoor').reduce((s,x)=>s+reportArea(x),0))} m²</b></div>
-    <div class="gp-metric"><small>INDOOR</small><b>${fmt(latestItems.filter(x=>x.category==='Indoor').reduce((s,x)=>s+reportArea(x),0))} m²</b></div>
-    <div class="gp-metric"><small>PANJANG ROLL DTF</small><b><span class="gp-dtf-prefix">60 × </span>${fmt(latestDtfRoll)} m</b></div>
-    ${latestShirtPcs>0?`<div class="gp-metric"><small>DTF + KAOS</small><b>${latestShirtPcs} PCS</b></div>`:''}
-   </div>
-
-   <div class="gp-report-actions">
-    <button type="button" class="primary" id="print-latest">Cetak / Simpan PDF</button>
-    <button type="button" class="ghost" id="copy-latest">Salin ringkasan</button>
-   </div>
-
-   <h3 class="gp-section-title">Rincian pekerjaan dan bahan</h3>
-   ${detail}
-   <h3 class="gp-material-title">Rekap pemakaian per bahan</h3>
-   ${materialSummary}
-   `:'<p class="empty">Belum ada laporan produksi tersimpan.</p>'}
-  </section>
-<section class="gp-latest">
+  <section class="gp-latest gp-monthly-panel">
   <h2 class="gp-section-title">Pemakaian Bahan per Bulan</h2>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
     <select id="dashboard-month">
@@ -559,7 +523,43 @@ ${selectedMaterials.length ? `<div class="gp-metrics">${selectedMaterials.map(x=
   </section>
 
   
- </div>`;
+ </div>`;<section class="gp-latest gp-print-report gp-latest-report">
+   <div class="gp-print-brand">
+    <div class="gp-print-logo">${brandLogo()}</div>
+    <strong>GEMILANG PRINTING</strong>
+    <span>LAPORAN PRODUKSI HARIAN</span>
+   </div>
+
+   <div class="gp-latest-top">
+    <div>
+     <p class="eyebrow" style="margin:0 0 7px">${selectedReportIndex===0?'LAPORAN PRODUKSI TERBARU':'RIWAYAT LAPORAN PRODUKSI'}</p>
+     <h2>${latest?'Laporan #'+esc(latest.report_no):'Belum ada laporan'}</h2>
+     <span class="gp-sub">${latest?dateText(latest.report_date):'Laporan yang tersimpan akan muncul di sini.'}</span>
+    </div>
+    ${latest?`<div class="gp-report-nav"><button type="button" class="ghost" id="report-newer" ${selectedReportIndex===0?'disabled':''}>← Lebih baru</button><span>${selectedReportIndex+1} / ${reports.length}</span><button type="button" class="ghost" id="report-older" ${selectedReportIndex>=reports.length-1?'disabled':''}>Lebih lama →</button></div>`:''}
+   </div>
+
+   ${latest?`
+   <div class="gp-metrics">
+    <div class="gp-metric"><small>JUMLAH PEKERJAAN</small><b>${latestItems.length} item</b></div>
+    <div class="gp-metric"><small>OUTDOOR</small><b>${fmt(latestItems.filter(x=>x.category==='Outdoor').reduce((s,x)=>s+reportArea(x),0))} m²</b></div>
+    <div class="gp-metric"><small>INDOOR</small><b>${fmt(latestItems.filter(x=>x.category==='Indoor').reduce((s,x)=>s+reportArea(x),0))} m²</b></div>
+    <div class="gp-metric"><small>PANJANG ROLL DTF</small><b><span class="gp-dtf-prefix">60 × </span>${fmt(latestDtfRoll)} m</b></div>
+    ${latestShirtPcs>0?`<div class="gp-metric"><small>DTF + KAOS</small><b>${latestShirtPcs} PCS</b></div>`:''}
+   </div>
+
+   <div class="gp-report-actions">
+    <button type="button" class="primary" id="print-latest">Cetak / Simpan PDF</button>
+    <button type="button" class="ghost" id="copy-latest">Salin ringkasan</button>
+   </div>
+
+   <h3 class="gp-section-title">Rincian pekerjaan dan bahan</h3>
+   ${detail}
+   <h3 class="gp-material-title">Rekap pemakaian per bahan</h3>
+   ${materialSummary}
+   `:'<p class="empty">Belum ada laporan produksi tersimpan.</p>'}
+  </section>
+
 $('#view').onchange=(e)=>{
   if(e.target.id==='dashboard-month'){
     selectedDashboardMonth=Number(e.target.value);
