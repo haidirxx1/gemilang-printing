@@ -1198,3 +1198,137 @@ body{background:var(--gp-paper)!important;color:#17213a!important}
  #view .gp-dashboard > section.gp-print-report .gp-metric{padding:14px!important}
  #view .gp-dashboard > section.gp-latest:nth-of-type(3) .gp-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+
+
+/* GEMILANG PRINTING — REDESAIN DASHBOARD V4
+   Perombakan struktur visual: header ringkas, KPI utama, laporan terfokus.
+   Tidak mengubah HTML data, kalkulasi, database, atau handler. */
+#view .gp-dashboard{
+  display:grid!important;
+  grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr)!important;
+  grid-template-areas:
+    "hero hero"
+    "kpis kpis"
+    "search search"
+    "monthly chart"
+    "report report"!important;
+  gap:18px!important;
+  align-items:start!important;
+}
+#view .gp-dashboard>.gp-dash-head{grid-area:hero!important}
+#view .gp-dashboard>section.gp-latest:nth-of-type(1){grid-area:search!important}
+#view .gp-dashboard>section.gp-print-report{grid-area:report!important}
+#view .gp-dashboard>section.gp-latest:nth-of-type(3){grid-area:monthly!important}
+#view .gp-dashboard>section.gp-chart{grid-area:chart!important}
+
+/* Header dibuat seperti app bar, bukan banner promosi besar */
+#view .gp-dash-head{
+  min-height:0!important;padding:17px 22px!important;border-radius:17px!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:space-between!important;gap:18px!important;
+  background:linear-gradient(105deg,#101d3b,#1d3158)!important;
+  box-shadow:0 7px 20px rgba(16,29,59,.13)!important;
+}
+#view .gp-dash-head:before{opacity:.18!important}
+#view .gp-dash-head .gp-dashboard-brand{margin:0 0 9px!important}
+#view .gp-dash-head .gp-dashboard-brand strong{font-size:15px!important}
+#view .gp-dash-head .gp-dashboard-brand small{font-size:9px!important}
+#view .gp-dash-head .eyebrow{font-size:10px!important;letter-spacing:1.7px!important;margin:0 0 5px!important;color:#f2cb2c!important}
+#view .gp-dash-head h1{font-size:25px!important;line-height:1.15!important;margin:0 0 5px!important}
+#view .gp-dash-head .gp-dash-title-wrap>p:last-child{font-size:12px!important;margin:0!important;color:#d8e0ef!important}
+#view .gp-dash-head #add{width:auto!important;min-width:165px!important;padding:13px 17px!important;border-radius:12px!important;font-size:14px!important}
+
+/* Quick search slim */
+#view .gp-dashboard>section.gp-latest:nth-of-type(1){
+  display:grid!important;grid-template-columns:185px minmax(0,1fr)!important;
+  align-items:center!important;gap:14px!important;padding:13px 17px!important;
+  border-radius:14px!important;border:1px solid #e4e9f1!important;
+  box-shadow:none!important;background:#fff!important;
+}
+#view .gp-dashboard>section.gp-latest:nth-of-type(1) label{font-size:10px!important;letter-spacing:1px!important;margin:0!important}
+#view .gp-dashboard>section.gp-latest:nth-of-type(1) input{min-height:44px!important;padding:10px 14px!important;border-radius:11px!important;font-size:14px!important;background:#f7f9fc!important}
+
+/* Report panel: make report headline and KPI row the visual focus */
+#view .gp-dashboard>section.gp-print-report{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  gap:14px!important;padding:21px!important;border-radius:19px!important;
+  border:1px solid #e1e7ef!important;background:#fff!important;
+  box-shadow:0 8px 25px rgba(18,35,65,.055)!important;
+}
+#view .gp-dashboard>section.gp-print-report>.gp-print-brand{display:none!important}
+#view .gp-dashboard>section.gp-print-report>.gp-latest-top{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:14px!important;margin:0!important;padding:0 0 12px!important;
+  border-bottom:1px solid #edf0f5!important;
+}
+#view .gp-dashboard>section.gp-print-report .gp-latest-top h2{
+  font-size:24px!important;line-height:1.15!important;color:#142344!important;margin:0!important;
+}
+#view .gp-dashboard>section.gp-print-report .gp-latest-top .eyebrow{
+  font-size:10px!important;letter-spacing:1.5px!important;color:#218b78!important;
+}
+#view .gp-dashboard>section.gp-print-report>.gp-metrics{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:11px!important;margin:0!important;
+}
+#view .gp-dashboard>section.gp-print-report .gp-metric{
+  min-width:0!important;min-height:94px!important;padding:15px!important;
+  border:1px solid #e5eaf1!important;border-top:3px solid #d91f2b!important;
+  border-radius:13px!important;background:#f8faff!important;box-shadow:none!important;
+}
+#view .gp-dashboard>section.gp-print-report .gp-metric:nth-child(2){border-top-color:#efc51a!important}
+#view .gp-dashboard>section.gp-print-report .gp-metric:nth-child(3){border-top-color:#2589c9!important}
+#view .gp-dashboard>section.gp-print-report .gp-metric:nth-child(4){border-top-color:#249978!important}
+#view .gp-dashboard>section.gp-print-report .gp-metric small{font-size:9px!important;letter-spacing:.65px!important}
+#view .gp-dashboard>section.gp-print-report .gp-metric b{font-size:22px!important;line-height:1.2!important;color:#172746!important}
+#view .gp-dashboard>section.gp-print-report .gp-report-actions{margin:0!important;display:flex!important;gap:9px!important}
+#view .gp-dashboard>section.gp-print-report .gp-report-actions button{padding:11px 15px!important;border-radius:10px!important;font-size:12px!important}
+#view .gp-dashboard>section.gp-print-report>.gp-section-title,
+#view .gp-dashboard>section.gp-print-report>.gp-material-title{
+  margin:8px 0 0!important;padding-top:13px!important;border-top:1px solid #edf0f5!important;
+  color:#142344!important;font-size:16px!important;
+}
+
+/* Monthly usage + chart become paired work panels on desktop */
+#view .gp-dashboard>section.gp-latest:nth-of-type(3),
+#view .gp-dashboard>section.gp-chart{
+  min-width:0!important;margin:0!important;padding:19px!important;
+  border:1px solid #e1e7ef!important;border-radius:18px!important;
+  background:#fff!important;box-shadow:0 8px 24px rgba(18,35,65,.05)!important;
+}
+#view .gp-dashboard>section.gp-latest:nth-of-type(3)>h2,
+#view .gp-dashboard>section.gp-chart>h2{font-size:17px!important;color:#142344!important;margin:0 0 10px!important}
+#view .gp-dashboard>section.gp-latest:nth-of-type(3) .gp-metrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+#view .gp-dashboard>section.gp-latest:nth-of-type(3) .gp-metric{padding:12px!important;border:1px solid #e8edf4!important;border-radius:11px!important;background:#f8faff!important;min-width:0!important}
+#view .gp-dashboard>section.gp-latest:nth-of-type(3) .gp-metric b{font-size:17px!important}
+#view .gp-dashboard>section.gp-chart .gp-chart-area{height:205px!important}
+
+/* Phone: compact header, two-column KPI tiles, full-width detailed report */
+@media(max-width:760px){
+ #view .gp-dashboard{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-areas:"hero" "search" "report" "monthly" "chart"!important;
+  gap:13px!important;
+ }
+ #view .gp-dash-head{padding:15px 16px!important;gap:12px!important;align-items:stretch!important;flex-direction:column!important;border-radius:15px!important}
+ #view .gp-dash-head .gp-dashboard-brand{margin-bottom:7px!important}
+ #view .gp-dash-head .gp-dashboard-brand img{max-height:44px!important}
+ #view .gp-dash-head h1{font-size:23px!important}
+ #view .gp-dash-head .gp-dash-title-wrap>p:last-child{font-size:11px!important}
+ #view .gp-dash-head #add{width:100%!important;min-width:0!important;padding:11px!important}
+ #view .gp-dashboard>section.gp-latest:nth-of-type(1){grid-template-columns:1fr!important;gap:7px!important;padding:13px!important}
+ #view .gp-dashboard>section.gp-print-report{padding:15px!important;gap:12px!important}
+ #view .gp-dashboard>section.gp-print-report>.gp-latest-top{align-items:flex-start!important;flex-direction:column!important}
+ #view .gp-dashboard>section.gp-print-report .gp-latest-top h2{font-size:21px!important}
+ #view .gp-dashboard>section.gp-print-report>.gp-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #view .gp-dashboard>section.gp-print-report .gp-metric{min-height:78px!important;padding:11px!important}
+ #view .gp-dashboard>section.gp-print-report .gp-metric b{font-size:19px!important}
+ #view .gp-dashboard>section.gp-latest:nth-of-type(3),
+ #view .gp-dashboard>section.gp-chart{padding:15px!important}
+ #view .gp-dashboard>section.gp-chart .gp-chart-area{height:175px!important}
+}
+@media print{
+ #view .gp-dashboard>section.gp-print-report>.gp-print-brand{display:flex!important}
+ #view .gp-dashboard>section.gp-print-report{display:block!important;box-shadow:none!important;border:0!important}
+ #view .gp-dashboard{display:block!important}
+}
