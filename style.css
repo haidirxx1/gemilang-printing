@@ -1332,3 +1332,27 @@ body{background:var(--gp-paper)!important;color:#17213a!important}
  #view .gp-dashboard>section.gp-print-report{display:block!important;box-shadow:none!important;border:0!important}
  #view .gp-dashboard{display:block!important}
 }
+
+
+/* V5 — actual dashboard content order */
+#view .gp-dashboard{
+ grid-template-areas:"hero hero" "search search" "monthly chart" "report report"!important;
+}
+#view .gp-dashboard>.gp-monthly-panel{grid-area:monthly!important}
+#view .gp-dashboard>.gp-chart{grid-area:chart!important}
+#view .gp-dashboard>.gp-latest-report{grid-area:report!important}
+@media(max-width:760px){
+ #view .gp-dashboard{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-areas:"hero" "search" "monthly" "chart" "report"!important;
+ }
+}
+#view .gp-dashboard>.gp-monthly-panel{
+ border-left:4px solid #d6b51b!important;
+}
+#view .gp-dashboard>.gp-chart{
+ border-left:4px solid #218c78!important;
+}
+#view .gp-dashboard>.gp-latest-report{
+ border-top:4px solid #d91f2b!important;
+}
