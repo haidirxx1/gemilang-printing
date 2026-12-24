@@ -753,51 +753,49 @@ $('#view').onchange=(e)=>{
   const logoSrc='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(logo);
   const shirtBlock=latestShirtPcs>0?`<div class="shirt-total"><span>DTF + KAOS</span><b>${latestShirtPcs} PCS</b></div>`:'';
   const printHTML=`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Laporan GEMILANG PRINTING #${esc(latest?.report_no||'')}</title><style>
-   @page{size:A4 portrait;margin:12mm}
+   @page{size:A4 portrait;margin:8mm}
    *{box-sizing:border-box}
-   html{width:100%;min-width:0}body{width:100%;min-width:0;margin:0;color:#172536;font-family:Arial,Helvetica,sans-serif;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+   html{width:100%;min-width:0}body{width:100%;min-width:0;margin:0;color:#172536;font-family:Arial,Helvetica,sans-serif;font-size:9px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
    .print-actions{display:flex;justify-content:flex-end;margin:0 0 16px}
    .print-actions button{background:#173653;color:#fff;border:0;border-radius:5px;padding:11px 17px;font-size:13px;font-weight:700}
    .sheet{width:100%;max-width:900px;margin:0 auto;background:#fff}
-   .brand{display:flex;align-items:center;gap:15px;padding:0 0 14px;border-bottom:5px solid #173653;position:relative}
+   .brand{display:flex;align-items:center;gap:12px;padding:0 0 9px;border-bottom:5px solid #173653;position:relative}
    .brand:after{content:"";position:absolute;bottom:-8px;left:0;right:0;height:3px;background:#9c2635}
-   .brand-logo{display:block;width:92px;height:68px;object-fit:contain;flex:0 0 92px}
-   .brandname{font-family:Georgia,serif;font-size:25px;font-weight:800;letter-spacing:.3px;color:#173653}
+   .brand-logo{display:block;width:76px;height:54px;object-fit:contain;flex:0 0 76px}
+   .brandname{font-family:Georgia,serif;font-size:21px;font-weight:800;letter-spacing:.3px;color:#173653}
    .brandtag{font-size:12px;color:#26384a;margin-top:3px}
-   .doc-title{text-align:center;margin:28px 0 19px}
-   .doc-title h1{font-size:22px;margin:0 0 5px;color:#111827;letter-spacing:.3px}
+   .doc-title{text-align:center;margin:15px 0 11px}
+   .doc-title h1{font-size:18px;margin:0 0 5px;color:#111827;letter-spacing:.3px}
    .doc-title p{font-size:11px;letter-spacing:1px;margin:0;color:#5b6571}
-   .meta{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;border:1px solid #aeb9c4;border-radius:7px;padding:13px 16px;margin-bottom:18px}
+   .meta{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;border:1px solid #aeb9c4;border-radius:7px;padding:8px 12px;margin-bottom:10px}
    .meta-line{display:grid;grid-template-columns:125px 1fr;gap:8px;font-size:11px;line-height:1.5}
    .meta-line b{color:#1e293b}
-   .summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 22px}
-   .metric{border:1px solid #b9c4ce;border-radius:7px;background:#f2f5f8;text-align:center;padding:13px 7px;min-height:83px}
+   .summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 12px}
+   .metric{border:1px solid #b9c4ce;border-radius:7px;background:#f2f5f8;text-align:center;padding:8px 6px;min-height:62px}
    .metric .label{font-size:10px;font-weight:700;color:#344256;margin-bottom:8px}
-   .metric .value{font-size:23px;line-height:1.1;font-weight:800;color:#173653}
+   .metric .value{font-size:19px;line-height:1.1;font-weight:800;color:#173653}
    .metric .unit{font-size:12px}
    .metric.out .value{color:#982638}.metric.in .value{color:#173653}.metric.dtf .value{color:#176747}
-   .section{font-size:14px;font-weight:800;color:#111827;margin:20px 0 9px}
+   .section{font-size:14px;font-weight:800;color:#111827;margin:11px 0 6px}
    table{width:100%;border-collapse:collapse;table-layout:fixed}
    thead{display:table-header-group}
    tr{break-inside:avoid;page-break-inside:avoid}
-   th{background:#173653;color:white;text-align:center;font-size:9px;font-weight:700;padding:9px 5px;border:1px solid #9eabb8}
-   td{font-size:10px;text-align:center;padding:9px 5px;line-height:1.35;border:1px solid #b9c3cc;vertical-align:middle;overflow-wrap:anywhere}
+   th{background:#173653;color:white;text-align:center;font-size:9px;font-weight:700;padding:5px 4px;border:1px solid #9eabb8}
+   td{font-size:10px;text-align:center;padding:5px 4px;line-height:1.2;border:1px solid #b9c3cc;vertical-align:middle;overflow-wrap:anywhere}
    tbody tr:nth-child(even){background:#f1f3f5}
    .detail-table th:nth-child(1){width:6%}.detail-table th:nth-child(2){width:14%}.detail-table th:nth-child(3){width:13%}.detail-table th:nth-child(4){width:18%}.detail-table th:nth-child(5){width:7%}.detail-table th:nth-child(6){width:15%}.detail-table th:nth-child(7){width:27%}
    .tag{font-weight:700;color:#982638}
    .recap-table th:nth-child(1){width:16%}.recap-table th:nth-child(2){width:18%}.recap-table th:nth-child(3){width:21%}.recap-table th:nth-child(4){width:22%}.recap-table th:nth-child(5){width:23%}
    .grand td{background:#e8eef3;font-weight:800}
    .grand td:first-child{text-align:right}
-   .shirt-total{display:flex;justify-content:space-between;align-items:center;padding:10px 13px;margin:10px 0;border:1px solid #d6c78f;background:#fffaf0;border-radius:5px;font-size:11px}
+   .shirt-total{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;margin:7px 0;border:1px solid #d6c78f;background:#fffaf0;border-radius:5px;font-size:11px}
    .shirt-total b{font-size:14px}
-   .note{border:1px solid #c5cdd5;background:#f5f6f7;border-radius:7px;padding:12px 14px;margin-top:20px}
-   .note b{display:block;margin-bottom:5px;font-size:11px}
-   .signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:27px 0 16px;text-align:center}
+   .signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:17px 0 10px;text-align:center}
    .sign-title{font-weight:700;font-size:10px;min-height:17px}
-   .sign-space{height:49px}
+   .sign-space{height:34px}
    .sign-line{border-top:1px solid #7e8994;width:82%;margin:0 auto 6px}
    .sign-role{font-size:9px;color:#4b5563}
-   .footer{border-top:1px solid #aeb9c4;padding-top:8px;margin-top:17px;text-align:center;color:#65717e;font-size:9px}
+   .footer{border-top:1px solid #aeb9c4;padding-top:6px;margin-top:9px;text-align:center;color:#65717e;font-size:9px}
    @media screen{
     body{background:#e9edf1;padding:18px}
     .sheet{max-width:900px;padding:34px 38px;background:white;box-shadow:0 4px 22px #15253622}
@@ -823,13 +821,13 @@ $('#view').onchange=(e)=>{
 
    @media print{
     body{background:#fff;padding:0}
-    .sheet{max-width:none;padding:0;box-shadow:none}
+    .sheet{max-width:none;padding:0;box-shadow:none;zoom:var(--print-zoom,1);break-inside:avoid;page-break-inside:avoid}
     .print-actions{display:none!important}
     .summary{grid-template-columns:repeat(4,minmax(0,1fr))}
    }
   </style></head><body>
    <div class="print-actions"><button onclick="window.print()">Cetak / Simpan PDF</button></div>
-   <main class="sheet">
+   <main class="sheet" style="--print-zoom:${Math.max(0.62,1-Math.max(0,latestItems.length-12)*0.025).toFixed(2)}">
     <header class="brand"><img class="brand-logo" src="${logoSrc}" alt="Logo Gemilang Printing"><div><div class="brandname">GEMILANG PRINTING</div><div class="brandtag">LAPORAN PRODUKSI HARIAN</div></div></header>
     <div class="doc-title"><h1>LAPORAN PRODUKSI HARIAN</h1><p>DOKUMEN INTERNAL PERUSAHAAN</p></div>
     <section class="meta">
@@ -853,7 +851,6 @@ $('#view').onchange=(e)=>{
      <tr class="grand"><td colspan="4">TOTAL PEMAKAIAN AREA (OUTDOOR + INDOOR)</td><td>${fmt(out+inn)} m²</td></tr>
      <tr class="grand"><td colspan="4">TOTAL PANJANG ROLL DTF</td><td>60 × ${fmt(dtf)} m</td></tr>
     </tbody></table>
-    <section class="note"><b>CATATAN PRODUKSI</b>${latestItems.some(x=>x.notes)?esc([...new Set(latestItems.map(x=>x.notes).filter(Boolean))].join(' | ')):'Tidak ada catatan tambahan.'}</section>
     <section class="signatures">
      <div><div class="sign-title">Dibuat Oleh,</div><div class="sign-space"></div><div class="sign-line"></div><div class="sign-role">( Operator Produksi )</div></div>
      <div><div class="sign-title">Diperiksa Oleh,</div><div class="sign-space"></div><div class="sign-line"></div><div class="sign-role">( Kepala Produksi )</div></div>
