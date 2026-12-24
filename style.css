@@ -1054,18 +1054,40 @@ button:active{transform:translateY(1px)}
   #view .gp-metric small{font-size:8px!important}
   #view .gp-material-summary{grid-template-columns:1fr!important}
 }
-/* Cetak: jangan membuat halaman kedua kosong; tetap satu alur A4. */
+/* CETAK A4 — laporan saja yang dicetak, tanpa halaman kosong dari layout aplikasi */
 @media print{
   @page{size:A4 portrait;margin:10mm}
-  html,body{background:#fff!important}
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  body *{visibility:hidden!important}
+  #view .gp-print-report,#view .gp-print-report *{visibility:visible!important}
+  /* Tetap absolute: elemen aplikasi lain tersembunyi tetapi tidak ikut menambah tinggi halaman */
   #view .gp-print-report{
-    position:static!important;left:auto!important;top:auto!important;
+    position:absolute!important;left:0!important;top:0!important;
     width:100%!important;max-width:100%!important;
     height:auto!important;max-height:none!important;overflow:visible!important;
+    margin:0!important;box-shadow:none!important;
     break-inside:auto!important;page-break-inside:auto!important;
   }
-  #view .gp-print-report .gp-material-summary{grid-template-columns:1fr!important}
-  #view .gp-print-report .gp-material-row{break-inside:avoid!important;page-break-inside:avoid!important}
+  #view .gp-print-report .gp-print-brand{padding-bottom:7px!important;margin-bottom:10px!important}
+  #view .gp-print-report .gp-print-brand strong{font-size:20px!important}
+  #view .gp-print-report .gp-latest-top h2{font-size:19px!important}
+  #view .gp-print-report .gp-metric{padding:10px!important}
+  #view .gp-print-report .gp-metric small{font-size:9px!important}
+  #view .gp-print-report .gp-metric b{font-size:14px!important}
+  #view .gp-print-report .gp-section-title,
+  #view .gp-print-report .gp-material-title{font-size:13px!important}
+  #view .gp-print-report .table-scroll{overflow:visible!important;height:auto!important;max-height:none!important}
+  #view .gp-print-report table{width:100%!important;min-width:0!important;table-layout:fixed!important}
+  #view .gp-print-report th,#view .gp-print-report td{
+    font-size:9.5px!important;line-height:1.25!important;padding:7px 5px!important;
+    white-space:normal!important;overflow-wrap:anywhere!important;
+  }
+  #view .gp-print-report .gp-material-summary{grid-template-columns:1fr!important;gap:5px!important}
+  #view .gp-print-report .gp-material-row{padding:7px 9px!important;break-inside:avoid!important;page-break-inside:avoid!important}
+  #view .gp-print-report .gp-material-row b,
+  #view .gp-print-report .gp-material-row strong{font-size:10px!important}
+  #view .gp-print-report .gp-material-row small{font-size:9px!important}
   #view .gp-print-report .gp-latest-top{break-after:avoid!important;page-break-after:avoid!important}
-  #view .gp-print-report .table-scroll{overflow:visible!important}
+  #view .gp-print-report .gp-report-actions,
+  #view .gp-print-report .gp-report-nav{display:none!important}
 }
