@@ -391,12 +391,12 @@ return [...map.values()];
   #view .gp-sub{font-size:10px!important}
   #view .gp-metrics{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;margin:12px 0 18px!important}
   #view .gp-metric{padding:9px!important;border:1px solid #dfe8e3!important;border-radius:7px!important;background:#f8fbf9!important}
-  #view .gp-metric small{font-size:8px!important;margin-bottom:5px!important;letter-spacing:.25px!important}
-  #view .gp-metric b{font-size:13px!important;line-height:1.2!important}
+  #view .gp-metric small{font-size:9px!important;margin-bottom:5px!important;letter-spacing:.25px!important}
+  #view .gp-metric b{font-size:15px!important;line-height:1.25!important}
   #view .gp-section-title{font-size:13px!important;margin:0 0 8px!important}
   #view .gp-latest .table-scroll{overflow:visible!important;border:1px solid #dfe7e2!important;border-radius:7px!important}
-  #view .gp-latest table{width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:9px!important}
-  #view .gp-latest th,#view .gp-latest td{padding:7px 6px!important;white-space:normal!important;overflow-wrap:anywhere!important}
+  #view .gp-latest table{width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:10px!important}
+  #view .gp-latest th,#view .gp-latest td{padding:9px 7px!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:10px!important}
   #view .gp-latest th:nth-child(1),#view .gp-latest td:nth-child(1){width:5%}
   #view .gp-latest th:nth-child(2),#view .gp-latest td:nth-child(2){width:16%}
   #view .gp-latest th:nth-child(3),#view .gp-latest td:nth-child(3){width:23%}
@@ -408,8 +408,8 @@ return [...map.values()];
   #view .gp-material-summary{display:grid!important;grid-template-columns:1fr!important;gap:5px!important}
   #view .gp-material-row{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;padding:7px 9px!important;border:1px solid #e5ece8!important;border-radius:6px!important;background:#fff!important;break-inside:avoid!important}
   #view .gp-material-row>div{gap:7px!important}
-  #view .gp-material-row b,#view .gp-material-row strong{font-size:9px!important}
-  #view .gp-material-row small{font-size:8px!important}
+  #view .gp-material-row b,#view .gp-material-row strong{font-size:10px!important}
+  #view .gp-material-row small{font-size:9px!important}
   #view .gp-material-row strong{white-space:nowrap!important}
   #view .gp-latest .table-scroll{height:auto!important;max-height:none!important;overflow:visible!important;display:block!important;break-inside:auto!important;page-break-inside:auto!important}
   #view .gp-latest table{height:auto!important;max-height:none!important;display:table!important;table-layout:fixed!important;break-inside:auto!important;page-break-inside:auto!important}
@@ -424,7 +424,7 @@ return [...map.values()];
 
   /* RESET TOTAL TABEL MOBILE KHUSUS CETAK A4 */
   #view .gp-print-report .table-scroll{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;border:1px solid #dfe7e2!important;break-inside:auto!important}
-  #view .gp-print-report table{display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important;white-space:normal!important;font-size:8px!important}
+  #view .gp-print-report table{display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important;white-space:normal!important;font-size:10px!important}
   #view .gp-print-report thead{display:table-header-group!important;height:auto!important}
   #view .gp-print-report tbody{display:table-row-group!important;height:auto!important;gap:0!important}
   #view .gp-print-report tr{display:table-row!important;height:auto!important;min-height:0!important;max-height:none!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}
