@@ -848,8 +848,6 @@ $('#view').onchange=(e)=>{
     <h2 class="section">B. REKAPITULASI PEMAKAIAN BAHAN</h2>
     <table class="recap-table"><thead><tr><th>KATEGORI</th><th>JENIS BAHAN</th><th>TOTAL LEMBAR / QTY</th><th>SUMBER BAHAN</th><th>TOTAL PEMAKAIAN</th></tr></thead><tbody>
      ${materialTotals.map(x=>`<tr><td>${esc(x.category)}</td><td><b>${esc(x.material||'-')}</b></td><td>${x.qty} Lembar</td><td>${esc(x.source)}</td><td><b>${x.category==='DTF'?`60 × ${fmt(x.amount)} m`:`${fmt(x.amount)} m²`}</b></td></tr>`).join('')||'<tr><td colspan="5">Tidak ada pemakaian bahan.</td></tr>'}
-     <tr class="grand"><td colspan="4">TOTAL PEMAKAIAN AREA (OUTDOOR + INDOOR)</td><td>${fmt(out+inn)} m²</td></tr>
-     <tr class="grand"><td colspan="4">TOTAL PANJANG ROLL DTF</td><td>60 × ${fmt(dtf)} m</td></tr>
     </tbody></table>
     <section class="signatures">
      <div><div class="sign-title">Dibuat Oleh,</div><div class="sign-space"></div><div class="sign-line"></div><div class="sign-role">( Operator Produksi )</div></div>
