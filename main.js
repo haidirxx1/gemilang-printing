@@ -808,6 +808,12 @@ $('#view').onchange=(e)=>{
     th{font-size:8px;padding:7px 3px}td{font-size:9px;padding:7px 3px}
     .signatures{gap:7px}.sign-title,.sign-role{font-size:8px}
    }
+   @media screen and (max-width:650px){
+    html,body{width:100vw!important;max-width:100vw!important;min-width:0!important;margin:0!important;padding:0!important;overflow-x:hidden!important}
+    .sheet{display:block!important;width:100vw!important;max-width:100vw!important;min-width:0!important;margin:0!important;padding:16px 12px!important;box-shadow:none!important}
+    .print-actions{width:100%;padding:8px 12px;margin:0!important}
+   }
+
    @media print{
     body{background:#fff;padding:0}
     .sheet{max-width:none;padding:0;box-shadow:none}
