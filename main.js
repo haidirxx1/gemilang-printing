@@ -745,10 +745,10 @@ $('#view').onchange=(e)=>{
   if(!reportWindow){alert('Izinkan pop-up untuk mencetak laporan.');return;}
   const logo=brandLogo();
   const shirtBlock=latestShirtPcs>0?`<div class="shirt-total"><span>DTF + KAOS</span><b>${latestShirtPcs} PCS</b></div>`:'';
-  const printHTML=`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laporan GEMILANG PRINTING #${esc(latest?.report_no||'')}</title><style>
+  const printHTML=`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Laporan GEMILANG PRINTING #${esc(latest?.report_no||'')}</title><style>
    @page{size:A4 portrait;margin:12mm}
    *{box-sizing:border-box}
-   body{margin:0;color:#172536;font-family:Arial,Helvetica,sans-serif;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+   html{width:100%;min-width:0}body{width:100%;min-width:0;margin:0;color:#172536;font-family:Arial,Helvetica,sans-serif;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
    .print-actions{display:flex;justify-content:flex-end;margin:0 0 16px}
    .print-actions button{background:#173653;color:#fff;border:0;border-radius:5px;padding:11px 17px;font-size:13px;font-weight:700}
    .sheet{width:100%;max-width:900px;margin:0 auto;background:#fff}
