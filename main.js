@@ -494,6 +494,33 @@ return [...map.values()];
   #view .gp-material-row small{font-size:10px!important;color:#5f6570!important}
   #view .gp-material-row strong{font-size:13px!important;color:#a91d2a!important}
 
+  /* Fokus visual: tanggal dan tiga angka produksi utama */
+  #view .gp-report-date{display:flex!important;flex-direction:column!important;gap:3px!important;margin:8px 0 3px!important;padding:11px 14px!important;border-left:5px solid #c92332!important;border-radius:7px!important;background:#fff2f2!important}
+  #view .gp-report-date small{font-size:10px!important;letter-spacing:1.1px!important;font-weight:800!important;color:#9d1c29!important}
+  #view .gp-report-date strong{font-size:23px!important;line-height:1.2!important;color:#20232b!important}
+  #view .gp-item-count{display:block!important;margin-top:5px!important;font-size:10px!important}
+  #view .gp-production-focus{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+  #view .gp-production-focus .gp-metric{min-height:105px!important;padding:15px 12px!important;justify-content:center!important}
+  #view .gp-production-focus .gp-metric small{font-size:11px!important;letter-spacing:.7px!important}
+  #view .gp-production-focus .gp-metric b{font-size:25px!important;line-height:1.2!important;white-space:normal!important}
+  #view .gp-production-focus .gp-metric b span{font-size:13px!important;font-weight:700!important}
+  #view .gp-production-focus .gp-outdoor{border-top-color:#c92332!important;background:#fff7f7!important}
+  #view .gp-production-focus .gp-indoor{border-top-color:#3487bf!important;background:#f4f9ff!important}
+  #view .gp-production-focus .gp-dtf{border-top-color:#39966e!important;background:#f3faf6!important}
+  #view .gp-production-focus .gp-shirts{border-top-color:#e4b51a!important;background:#fffbef!important}
+  @media(max-width:600px){#view .gp-production-focus{grid-template-columns:1fr!important}}
+  @media print{
+    #view .gp-report-date{margin:8px 0 14px!important;padding:14px 17px!important;border-left-width:6px!important}
+    #view .gp-report-date small{font-size:12px!important}
+    #view .gp-report-date strong{font-size:30px!important}
+    #view .gp-latest-top h2{font-size:17px!important;color:#656b75!important}
+    #view .gp-item-count{font-size:11px!important}
+    #view .gp-production-focus{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:15px 0 24px!important}
+    #view .gp-production-focus .gp-metric{min-height:112px!important;padding:15px 11px!important}
+    #view .gp-production-focus .gp-metric small{font-size:11px!important;line-height:1.3!important}
+    #view .gp-production-focus .gp-metric b{font-size:23px!important;line-height:1.25!important;margin-top:9px!important}
+    #view .gp-production-focus .gp-metric b span{font-size:13px!important}
+  }
   /* FINAL READABILITY PASS: gunakan ruang A4 untuk teks dan rincian */
   @page{size:A4 portrait;margin:12mm}
   #view .gp-print-report{font-family:Arial,sans-serif!important;font-size:13px!important;line-height:1.45!important;break-inside:auto!important;page-break-inside:auto!important}
@@ -554,20 +581,20 @@ return [...map.values()];
 
    <div class="gp-latest-top">
     <div>
-     <p class="eyebrow" style="margin:0 0 7px">${selectedReportIndex===0?'LAPORAN PRODUKSI TERBARU':'RIWAYAT LAPORAN PRODUKSI'}</p>
-     <h2>${latest?'Laporan #'+esc(latest.report_no):'Belum ada laporan'}</h2>
-     <span class="gp-sub">${latest?dateText(latest.report_date):'Laporan yang tersimpan akan muncul di sini.'}</span>
+     <p class="eyebrow" style="margin:0 0 5px">LAPORAN PRODUKSI HARIAN</p>
+     <h2>${latest?'No. '+esc(latest.report_no):'Belum ada laporan'}</h2>
+     ${latest?`<div class="gp-report-date"><small>TANGGAL PRODUKSI</small><strong>${dateText(latest.report_date)}</strong></div>`:'<span class="gp-sub">Laporan yang tersimpan akan muncul di sini.</span>'}
+     <span class="gp-sub gp-item-count">${latest?latestItems.length+' item pekerjaan':''}</span>
     </div>
     ${latest?`<div class="gp-report-nav"><button type="button" class="ghost" id="report-newer" ${selectedReportIndex===0?'disabled':''}>← Lebih baru</button><span>${selectedReportIndex+1} / ${reports.length}</span><button type="button" class="ghost" id="report-older" ${selectedReportIndex>=reports.length-1?'disabled':''}>Lebih lama →</button></div>`:''}
    </div>
 
    ${latest?`
-   <div class="gp-metrics">
-    <div class="gp-metric"><small>JUMLAH PEKERJAAN</small><b>${latestItems.length} item</b></div>
-    <div class="gp-metric"><small>OUTDOOR</small><b>${fmt(latestItems.filter(x=>x.category==='Outdoor').reduce((s,x)=>s+reportArea(x),0))} m²</b></div>
-    <div class="gp-metric"><small>INDOOR</small><b>${fmt(latestItems.filter(x=>x.category==='Indoor').reduce((s,x)=>s+reportArea(x),0))} m²</b></div>
-    <div class="gp-metric"><small>PANJANG ROLL DTF</small><b><span class="gp-dtf-prefix">60 × </span>${fmt(latestDtfRoll)} m</b></div>
-    ${latestShirtPcs>0?`<div class="gp-metric"><small>DTF + KAOS</small><b>${latestShirtPcs} PCS</b></div>`:''}
+   <div class="gp-metrics gp-production-focus">
+    <div class="gp-metric gp-outdoor"><small>OUTDOOR</small><b>${fmt(latestItems.filter(x=>x.category==='Outdoor').reduce((s,x)=>s+reportArea(x),0))} <span>m²</span></b></div>
+    <div class="gp-metric gp-indoor"><small>INDOOR</small><b>${fmt(latestItems.filter(x=>x.category==='Indoor').reduce((s,x)=>s+reportArea(x),0))} <span>m²</span></b></div>
+    <div class="gp-metric gp-dtf"><small>DTF ROLL · LEBAR 60 CM</small><b>60 cm × ${fmt(latestDtfRoll)} <span>m</span></b></div>
+    ${latestShirtPcs>0?`<div class="gp-metric gp-shirts"><small>DTF + KAOS</small><b>${latestShirtPcs} <span>PCS</span></b></div>`:''}
    </div>
 
    <div class="gp-report-actions">
