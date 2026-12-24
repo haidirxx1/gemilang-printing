@@ -750,6 +750,7 @@ $('#view').onchange=(e)=>{
   const reportWindow=window.open('','_blank');
   if(!reportWindow){alert('Izinkan pop-up untuk mencetak laporan.');return;}
   const logo=brandLogo();
+  const logoSrc='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(logo);
   const shirtBlock=latestShirtPcs>0?`<div class="shirt-total"><span>DTF + KAOS</span><b>${latestShirtPcs} PCS</b></div>`:'';
   const printHTML=`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Laporan GEMILANG PRINTING #${esc(latest?.report_no||'')}</title><style>
    @page{size:A4 portrait;margin:12mm}
@@ -760,7 +761,7 @@ $('#view').onchange=(e)=>{
    .sheet{width:100%;max-width:900px;margin:0 auto;background:#fff}
    .brand{display:flex;align-items:center;gap:15px;padding:0 0 14px;border-bottom:5px solid #173653;position:relative}
    .brand:after{content:"";position:absolute;bottom:-8px;left:0;right:0;height:3px;background:#9c2635}
-   .brand img{width:92px;max-height:68px;object-fit:contain}
+   .brand-logo{display:block;width:92px;height:68px;object-fit:contain;flex:0 0 92px}
    .brandname{font-family:Georgia,serif;font-size:25px;font-weight:800;letter-spacing:.3px;color:#173653}
    .brandtag{font-size:12px;color:#26384a;margin-top:3px}
    .doc-title{text-align:center;margin:28px 0 19px}
@@ -804,7 +805,7 @@ $('#view').onchange=(e)=>{
    @media screen and (max-width:650px){
     body{padding:0;background:#fff;font-size:10px}
     .sheet{padding:16px 12px;box-shadow:none}
-    .brand{gap:9px}.brand img{width:65px;max-height:52px}.brandname{font-size:18px}.brandtag{font-size:9px}
+    .brand{gap:9px}.brand-logo{width:65px;height:52px;flex-basis:65px}.brandname{font-size:18px}.brandtag{font-size:9px}
     .doc-title{margin:23px 0 15px}.doc-title h1{font-size:18px}
     .meta{grid-template-columns:1fr;gap:5px;padding:10px}
     .meta-line{grid-template-columns:112px 1fr;font-size:10px}
@@ -829,7 +830,7 @@ $('#view').onchange=(e)=>{
   </style></head><body>
    <div class="print-actions"><button onclick="window.print()">Cetak / Simpan PDF</button></div>
    <main class="sheet">
-    <header class="brand"><div>${logo}</div><div><div class="brandname">GEMILANG PRINTING</div><div class="brandtag">LAPORAN PRODUKSI HARIAN</div></div></header>
+    <header class="brand"><img class="brand-logo" src="${logoSrc}" alt="Logo Gemilang Printing"><div><div class="brandname">GEMILANG PRINTING</div><div class="brandtag">LAPORAN PRODUKSI HARIAN</div></div></header>
     <div class="doc-title"><h1>LAPORAN PRODUKSI HARIAN</h1><p>DOKUMEN INTERNAL PERUSAHAAN</p></div>
     <section class="meta">
      <div class="meta-line"><b>No. Laporan:</b><span>#${esc(latest.report_no)}</span></div>
