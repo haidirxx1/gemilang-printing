@@ -493,6 +493,35 @@ return [...map.values()];
   #view .gp-material-row b,#view .gp-material-row strong{font-size:12px!important;color:#20232b!important}
   #view .gp-material-row small{font-size:10px!important;color:#5f6570!important}
   #view .gp-material-row strong{font-size:13px!important;color:#a91d2a!important}
+
+  /* FINAL READABILITY PASS: gunakan ruang A4 untuk teks dan rincian */
+  @page{size:A4 portrait;margin:12mm}
+  #view .gp-print-report{font-family:Arial,sans-serif!important;font-size:13px!important;line-height:1.45!important;break-inside:auto!important;page-break-inside:auto!important}
+  #view .gp-print-brand{padding:0 0 15px!important;margin:0 0 20px!important;border-bottom:3px solid #c92332!important;gap:5px!important}
+  #view .gp-print-brand strong{font-size:27px!important;line-height:1.2!important;letter-spacing:1px!important;color:#20232b!important}
+  #view .gp-print-brand span{font-size:12px!important;letter-spacing:1.5px!important;color:#555b66!important}
+  #view .gp-latest-top{margin:0 0 18px!important}
+  #view .gp-latest-top .eyebrow{font-size:12px!important;letter-spacing:1.3px!important;margin-bottom:5px!important}
+  #view .gp-latest-top h2{font-size:29px!important;line-height:1.25!important;margin:4px 0 7px!important}
+  #view .gp-sub{font-size:13px!important;line-height:1.4!important}
+  #view .gp-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;margin:18px 0 25px!important}
+  #view .gp-metric{min-height:92px!important;padding:15px!important;border-radius:10px!important;border-top-width:5px!important}
+  #view .gp-metric small{font-size:12px!important;line-height:1.35!important;letter-spacing:.4px!important}
+  #view .gp-metric b{font-size:23px!important;line-height:1.3!important;margin-top:8px!important}
+  #view .gp-section-title,#view .gp-material-title{font-size:18px!important;line-height:1.3!important;margin:22px 0 12px!important}
+  #view .gp-print-report .table-scroll{border-radius:9px!important}
+  #view .gp-print-report table{font-size:12px!important}
+  #view .gp-print-report th{font-size:11px!important;line-height:1.35!important;padding:13px 8px!important}
+  #view .gp-print-report td{font-size:12px!important;line-height:1.5!important;padding:15px 8px!important}
+  #view .gp-print-report .gp-cat-tag{font-size:11px!important;padding:5px 7px!important}
+  #view .gp-material-summary{gap:9px!important}
+  #view .gp-material-row{min-height:45px!important;padding:13px 14px!important;border-radius:9px!important}
+  #view .gp-material-row b,#view .gp-material-row strong{font-size:13px!important}
+  #view .gp-material-row small{font-size:11px!important}
+  #view .gp-material-row strong{font-size:15px!important}
+  #view .gp-print-report .table-scroll{break-inside:auto!important;page-break-inside:auto!important}
+  #view .gp-print-report tr{break-inside:avoid!important;page-break-inside:avoid!important}
+  #view .gp-print-report .gp-material-row{break-inside:avoid!important;page-break-inside:avoid!important}
  }
  </style>
 
