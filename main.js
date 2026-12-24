@@ -377,9 +377,11 @@ return [...map.values()];
  #view .gp-print-brand{display:none}
  @media print{
   html,body{background:#fff!important;margin:0!important;padding:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  body *{visibility:hidden!important}
-  #view .gp-print-report,#view .gp-print-report *{visibility:visible!important}
-  #view .gp-print-report{position:absolute!important;left:0!important;top:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}
+  /* Isolasi laporan: sembunyikan elemen lain dan lepaskan kotak layout induk */
+  body *:not(:has(.gp-print-report)):not(.gp-print-report):not(.gp-print-report *){display:none!important}
+  body *:has(.gp-print-report){display:contents!important}
+  #view .gp-print-report{display:block!important;position:static!important;left:auto!important;top:auto!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}
+  #view .gp-print-report *{visibility:visible!important}
   #view .gp-print-brand{display:flex!important;flex-direction:column;gap:3px;padding-bottom:12px;margin-bottom:14px;border-bottom:2px solid #1d6b52;color:#183c30}
   #view .gp-print-brand strong{font-size:19px;letter-spacing:1px}
   #view .gp-print-brand span{font-size:10px;letter-spacing:1.4px;font-weight:700;color:#63766c}
