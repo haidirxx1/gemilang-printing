@@ -375,6 +375,9 @@ return [...map.values()];
  @media(max-width:480px){#view .gp-latest,#view .gp-chart{padding:14px}#view .gp-metrics{gap:9px}#view .gp-metric{padding:12px}#view .gp-metric b{font-size:17px}#view .gp-chart-area{gap:5px}#view .gp-material-summary{grid-template-columns:1fr}#view .gp-material-row{align-items:flex-start;flex-direction:column}#view .gp-material-row strong{text-align:left}}
  @page{size:A4 portrait;margin:8mm}
  #view .gp-print-brand{display:none}
+ #view .gp-print-logo{display:block!important;width:82px;height:56px;flex:0 0 56px;margin:0 0 5px;overflow:visible}
+ #view .gp-print-logo .gp-brand-svg{display:block!important;width:100%!important;height:100%!important;max-width:none!important;overflow:visible}
+
  @media print{
   html,body{background:#fff!important;margin:0!important;padding:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   /* Isolasi laporan: sembunyikan elemen lain dan lepaskan kotak layout induk */
@@ -383,6 +386,9 @@ return [...map.values()];
   #view .gp-print-report{display:block!important;position:static!important;left:auto!important;top:auto!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}
   #view .gp-print-report *{visibility:visible!important}
   #view .gp-print-brand{display:flex!important;flex-direction:column;gap:3px;padding-bottom:12px;margin-bottom:14px;border-bottom:2px solid #1d6b52;color:#183c30}
+  #view .gp-print-logo{display:block!important;width:82px!important;height:56px!important;flex:none!important;margin:0 0 5px!important;overflow:visible!important}
+  #view .gp-print-logo .gp-brand-svg{display:block!important;width:100%!important;height:100%!important;max-width:none!important;overflow:visible!important}
+
   #view .gp-print-brand strong{font-size:19px;letter-spacing:1px}
   #view .gp-print-brand span{font-size:10px;letter-spacing:1.4px;font-weight:700;color:#63766c}
   #view .gp-report-actions{display:none!important}
