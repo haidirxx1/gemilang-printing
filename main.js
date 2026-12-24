@@ -550,6 +550,46 @@ return [...map.values()];
   #view .gp-print-report tr{break-inside:avoid!important;page-break-inside:avoid!important}
   #view .gp-print-report .gp-material-row{break-inside:avoid!important;page-break-inside:avoid!important}
  }
+
+  /* DESAIN LAPORAN RINGKAS EKSEKUTIF — konsisten pada layar HP dan cetak A4 */
+  @media print{
+    #view .gp-print-report{padding:0!important;color:#202631!important;font-family:Arial,sans-serif!important}
+    #view .gp-print-brand{margin:0 0 13px!important;padding:0 0 10px!important;border-bottom:2px solid #b8202f!important}
+    #view .gp-print-brand strong{font-size:21px!important;letter-spacing:.6px!important}
+    #view .gp-print-brand span{font-size:9px!important;letter-spacing:1.2px!important}
+    #view .gp-latest-top{display:block!important;margin:0 0 13px!important}
+    #view .gp-latest-top .eyebrow{display:none!important}
+    #view .gp-latest-top h2{font-size:11px!important;font-weight:700!important;color:#6b7280!important;margin:0 0 6px!important}
+    #view .gp-report-date{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;box-sizing:border-box!important;margin:0 0 5px!important;padding:13px 16px!important;border:1px solid #e7c6ca!important;border-left:6px solid #b8202f!important;background:#fff5f5!important}
+    #view .gp-report-date small{font-size:10px!important;letter-spacing:1px!important}
+    #view .gp-report-date strong{font-size:25px!important;font-weight:800!important}
+    #view .gp-item-count{font-size:9px!important;color:#68717d!important}
+    #view .gp-production-focus{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;width:100%!important;margin:12px 0 19px!important}
+    #view .gp-production-focus .gp-metric{display:flex!important;flex:1 1 0!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;width:33.333%!important;min-height:94px!important;box-sizing:border-box!important;padding:12px 9px!important;border:1px solid #dfe3e8!important;border-top:5px solid #b8202f!important;border-radius:7px!important}
+    #view .gp-production-focus .gp-outdoor{background:#fff6f6!important;border-top-color:#b8202f!important}
+    #view .gp-production-focus .gp-indoor{background:#f3f8ff!important;border-top-color:#2879b8!important}
+    #view .gp-production-focus .gp-dtf{background:#f1f8f4!important;border-top-color:#27845e!important}
+    #view .gp-production-focus .gp-shirts{background:#fff9e9!important;border-top-color:#c18a16!important}
+    #view .gp-production-focus .gp-metric small{font-size:9px!important;line-height:1.25!important;letter-spacing:.4px!important;font-weight:800!important;margin:0 0 9px!important}
+    #view .gp-production-focus .gp-metric b{font-size:19px!important;line-height:1.2!important;font-weight:800!important;overflow-wrap:anywhere!important}
+    #view .gp-production-focus .gp-metric b span{font-size:10px!important}
+    #view .gp-section-title,#view .gp-material-title{font-size:13px!important;font-weight:800!important;margin:15px 0 8px!important;padding-bottom:5px!important;border-bottom:1px solid #dfe3e8!important}
+    #view .gp-print-report .table-scroll{border:1px solid #cfd5dc!important;border-radius:6px!important;overflow:visible!important}
+    #view .gp-print-report table{width:100%!important;min-width:0!important;table-layout:auto!important;border-collapse:collapse!important}
+    #view .gp-print-report th{font-size:9px!important;font-weight:800!important;line-height:1.25!important;padding:9px 6px!important;background:#edf0f3!important;color:#394150!important}
+    #view .gp-print-report td{font-size:10px!important;line-height:1.35!important;padding:10px 6px!important;color:#242a33!important}
+    #view .gp-print-report tbody tr:nth-child(even){background:#f6f7f9!important}
+    #view .gp-material-summary{display:flex!important;flex-direction:column!important;gap:6px!important}
+    #view .gp-material-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:9px 11px!important;border:1px solid #dce1e6!important;border-left:4px solid #b8202f!important;border-radius:6px!important;background:#fafbfc!important}
+    #view .gp-material-row b{font-size:10px!important}
+    #view .gp-material-row small{font-size:9px!important}
+    #view .gp-material-row strong{font-size:12px!important}
+    #view .gp-report-actions,#view .gp-report-nav{display:none!important}
+  }
+  @media screen and (max-width:600px){
+    #view .gp-production-focus{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+    #view .gp-production-focus .gp-dtf{grid-column:1/-1!important}
+  }
  </style>
 
  <div class="gp-dashboard">
