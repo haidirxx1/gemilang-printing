@@ -784,8 +784,33 @@ $('#view').onchange=(e)=>{
    .shirt-total{display:flex;justify-content:space-between;padding:10px 12px;margin-top:8px;border:1px solid #eadfb8;background:#fffbef;border-radius:5px;font-size:10px}
    .shirt-total b{font-size:12px}
    .footer{margin-top:24px;padding-top:9px;border-top:1px solid #d8dde3;color:#7a828c;font-size:8px;display:flex;justify-content:space-between}
-   @media screen{body{max-width:800px;margin:20px auto;padding:24px;box-shadow:0 2px 20px #0001}.print-actions{display:flex;justify-content:flex-end;margin:0 0 18px}.print-actions button{background:#a91f2b;color:white;border:0;border-radius:6px;padding:10px 16px;font-weight:700}}
-   @media print{.print-actions{display:none}}
+   html{width:100%;min-width:0}
+   body{display:block!important;width:100%!important;min-width:0!important;max-width:794px!important;margin:0 auto!important;padding:24px!important;box-shadow:none}
+   @media screen{
+    html,body{width:100%!important;min-width:0!important}
+    body{max-width:794px!important;margin:0 auto!important;padding:clamp(14px,4vw,28px)!important;box-shadow:0 2px 20px #0001}
+    .print-actions{display:flex;justify-content:flex-end;margin:0 0 18px}
+    .print-actions button{background:#a91f2b;color:white;border:0;border-radius:6px;padding:12px 18px;font-size:14px;font-weight:700}
+   }
+   @media screen and (max-width:600px){
+    body{width:100%!important;max-width:none!important;margin:0!important;padding:14px!important;font-size:12px!important}
+    .brandname{font-size:19px!important}
+    .date{font-size:23px!important}
+    .summary{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+    .metric{min-height:100px!important;padding:12px 9px!important}
+    .metric .value{font-size:22px!important}
+    .metric.dtf{grid-column:1/-1}
+    .section{font-size:14px!important}
+    table{table-layout:auto!important;width:100%!important}
+    th{font-size:9px!important;padding:8px 4px!important}
+    td{font-size:10px!important;padding:9px 4px!important}
+   }
+   @media print{
+    html,body{width:auto!important;max-width:none!important;margin:0!important;padding:0!important;box-shadow:none!important}
+    .print-actions{display:none!important}
+    .summary{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+    .metric.dtf{grid-column:auto!important}
+   }
   </style></head><body>
    <div class="print-actions"><button onclick="window.print()">Cetak / Simpan PDF</button></div>
    <div class="topline"></div>
