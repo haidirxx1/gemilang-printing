@@ -737,7 +737,74 @@ $('#view').onchange=(e)=>{
  };
 
  const printBtn=$('#print-latest');
- if(printBtn)printBtn.onclick=()=>window.print();
+ if(printBtn)printBtn.onclick=()=>{
+  const out=latestItems.filter(x=>x.category==='Outdoor').reduce((s,x)=>s+reportArea(x),0);
+  const inn=latestItems.filter(x=>x.category==='Indoor').reduce((s,x)=>s+reportArea(x),0);
+  const dtf=latestDtfRoll;
+  const reportWindow=window.open('','_blank');
+  if(!reportWindow){alert('Izinkan pop-up untuk mencetak laporan.');return;}
+  const logo=brandLogo();
+  const shirtBlock=latestShirtPcs>0?`<div class="shirt-total"><span>DTF + KAOS</span><b>${latestShirtPcs} PCS</b></div>`:'';
+  const printHTML=`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laporan GEMILANG PRINTING #${esc(latest?.report_no||'')}</title><style>
+   @page{size:A4 portrait;margin:13mm}
+   *{box-sizing:border-box}
+   body{margin:0;color:#202832;font-family:Arial,Helvetica,sans-serif;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+   .topline{height:5px;background:#a91f2b;margin-bottom:18px}
+   .brand{display:flex;align-items:center;gap:12px;padding-bottom:13px;border-bottom:1px solid #d8dde3}
+   .logo{width:55px;max-height:48px;object-fit:contain}
+   .brandname{font-size:21px;font-weight:800;letter-spacing:1px;color:#202832}
+   .brandtag{font-size:9px;letter-spacing:2px;color:#69727e;margin-top:4px}
+   .meta{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:20px 0 14px}
+   .eyebrow{font-size:9px;font-weight:800;letter-spacing:1.5px;color:#a91f2b;margin-bottom:5px}
+   .date{font-size:25px;line-height:1.1;font-weight:800;color:#202832}
+   .reportno{text-align:right;color:#6b7280;font-size:10px;white-space:nowrap}
+   .reportno b{display:block;font-size:13px;color:#202832;margin-top:4px}
+   .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:17px 0 22px}
+   .metric{min-height:112px;border:1px solid #dce1e7;border-radius:8px;padding:14px 12px;background:#fff}
+   .metric .label{font-size:10px;letter-spacing:1px;font-weight:800;margin-bottom:13px}
+   .metric .value{font-size:27px;line-height:1.1;font-weight:800;letter-spacing:-.5px}
+   .metric .unit{font-size:13px;font-weight:700}
+   .metric .hint{font-size:9px;color:#6b7280;margin-top:9px}
+   .out{border-top:5px solid #b42332;background:#fff8f8}.out .label{color:#a91f2b}
+   .in{border-top:5px solid #2878b8;background:#f6faff}.in .label{color:#236b9f}
+   .dtf{border-top:5px solid #27845e;background:#f5faf7}.dtf .label{color:#23734f}
+   .section{font-size:13px;font-weight:800;margin:21px 0 9px;padding-bottom:7px;border-bottom:1px solid #cfd5dc}
+   table{width:100%;border-collapse:collapse;table-layout:fixed}
+   thead{display:table-header-group}
+   tr{break-inside:avoid;page-break-inside:avoid}
+   th{background:#eef1f4;color:#394150;text-align:left;font-size:9px;font-weight:800;padding:10px 7px;border-bottom:1px solid #cfd5dc}
+   td{font-size:10px;padding:11px 7px;line-height:1.4;border-bottom:1px solid #e4e7eb;vertical-align:top;overflow-wrap:anywhere}
+   tbody tr:nth-child(even){background:#f8f9fa}
+   th:nth-child(1){width:5%}th:nth-child(2){width:14%}th:nth-child(3){width:15%}th:nth-child(4){width:17%}th:nth-child(5){width:7%}th:nth-child(6){width:14%}th:nth-child(7){width:28%}
+   .tag{font-weight:800;color:#a91f2b}
+   .materials{display:grid;gap:7px}
+   .material{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid #dce1e7;border-left:4px solid #a91f2b;border-radius:5px;background:#fbfcfd}
+   .material b{font-size:10px}.material small{font-size:9px;color:#68717d;margin-left:7px}
+   .material strong{font-size:12px;white-space:nowrap;color:#8f1c27}
+   .shirt-total{display:flex;justify-content:space-between;padding:10px 12px;margin-top:8px;border:1px solid #eadfb8;background:#fffbef;border-radius:5px;font-size:10px}
+   .shirt-total b{font-size:12px}
+   .footer{margin-top:24px;padding-top:9px;border-top:1px solid #d8dde3;color:#7a828c;font-size:8px;display:flex;justify-content:space-between}
+   @media screen{body{max-width:800px;margin:20px auto;padding:24px;box-shadow:0 2px 20px #0001}.print-actions{display:flex;justify-content:flex-end;margin:0 0 18px}.print-actions button{background:#a91f2b;color:white;border:0;border-radius:6px;padding:10px 16px;font-weight:700}}
+   @media print{.print-actions{display:none}}
+  </style></head><body>
+   <div class="print-actions"><button onclick="window.print()">Cetak / Simpan PDF</button></div>
+   <div class="topline"></div>
+   <header class="brand"><div>${logo}</div><div><div class="brandname">GEMILANG PRINTING</div><div class="brandtag">LAPORAN PRODUKSI HARIAN</div></div></header>
+   <section class="meta"><div><div class="eyebrow">TANGGAL PRODUKSI</div><div class="date">${dateText(latest.report_date)}</div></div><div class="reportno">NOMOR LAPORAN<b>#${esc(latest.report_no)}</b></div></section>
+   <section class="summary">
+    <div class="metric out"><div class="label">OUTDOOR</div><div class="value">${fmt(out)} <span class="unit">m²</span></div><div class="hint">Total produksi outdoor</div></div>
+    <div class="metric in"><div class="label">INDOOR</div><div class="value">${fmt(inn)} <span class="unit">m²</span></div><div class="hint">Total produksi indoor</div></div>
+    <div class="metric dtf"><div class="label">DTF ROLL · LEBAR 60 CM</div><div class="value">60 × ${fmt(dtf)} <span class="unit">m</span></div><div class="hint">Panjang bahan roll DTF</div></div>
+   </section>
+   ${shirtBlock}
+   <h2 class="section">RINCIAN PEKERJAAN</h2>
+   ${detail}
+   <h2 class="section">REKAP PEMAKAIAN BAHAN</h2>
+   <div class="materials">${materialTotals.map(x=>`<div class="material"><div><b>${esc(x.category)} · ${esc(x.material||'-')}</b><small>${x.qty} lembar · ${esc(x.source)}</small></div><strong>${x.category==='DTF'?`60 × ${fmt(x.amount)} m`:`${fmt(x.amount)} m²`}</strong></div>`).join('')||'<div class="material">Tidak ada pemakaian bahan.</div>'}</div>
+   <footer class="footer"><span>GEMILANG PRINTING · Dokumen laporan produksi</span><span>${latestItems.length} item pekerjaan</span></footer>
+  </body></html>`;
+  reportWindow.document.open();reportWindow.document.write(printHTML);reportWindow.document.close();
+ };
 
  const copyBtn=$('#copy-latest');
  if(copyBtn)copyBtn.onclick=async()=>{
