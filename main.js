@@ -805,6 +805,16 @@ $('#view').onchange=(e)=>{
     th{font-size:9px!important;padding:8px 4px!important}
     td{font-size:10px!important;padding:9px 4px!important}
    }
+   /* Paksa layout HP berdasarkan ukuran perangkat, termasuk Chrome mode desktop */
+   @media screen and (max-device-width:600px){
+    html,body{width:100%!important;min-width:0!important;max-width:100%!important}
+    body{margin:0!important;padding:14px!important;font-size:12px!important}
+    .summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+    .metric{min-width:0!important}
+    .metric.dtf{grid-column:1/-1!important}
+    .metric .value{font-size:22px!important}
+    table{width:100%!important;table-layout:auto!important}
+   }
    @media print{
     html,body{width:auto!important;max-width:none!important;margin:0!important;padding:0!important;box-shadow:none!important}
     .print-actions{display:none!important}
