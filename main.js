@@ -1616,7 +1616,7 @@ function renderInput(reportToEdit=reportBeingEdited){
     reportId=ins.data.id;
    }
 
-   const items=jobs.map(x=>({...x,report_id:reportId,created_by:session.user.id,width_cm:x.category==='DTF + KAOS'?0:x.width_cm,length_cm:x.category==='DTF + KAOS'?0:x.length_cm}));
+   const items=jobs.map(x=>({...x,report_id:reportId,created_by:session.user.id,width_cm:x.category==='DTF + KAOS'?1:x.width_cm,length_cm:x.category==='DTF + KAOS'?1:x.length_cm}));
 
    const result=await supabase.from('production_items').insert(items);
    if(result.error)throw result.error;
