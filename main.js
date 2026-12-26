@@ -1539,7 +1539,7 @@ function renderInput(reportToEdit=reportBeingEdited){
   }
 
   const source=el('material-source').value;
-  const item={category,material:shirt?'Kaos':el('material').value,product_type:(!shirt&&(category==='Outdoor'||category==='Indoor'))?el('product-type').value:'Cetak Biasa',width_cm:shirt?null:w,length_cm:shirt?null:l,qty:q,material_source:source,notes:el('customer-note').value.trim()};
+  const item={category,material:shirt?'Kaos':el('material').value,product_type:(!shirt&&(category==='Outdoor'||category==='Indoor'))?el('product-type').value:'Cetak Biasa',width_cm:shirt?0:w,length_cm:shirt?0:l,qty:q,material_source:source,notes:el('customer-note').value.trim()};
 
   if(editing>=0){
    jobs[editing]=item;
@@ -1616,7 +1616,7 @@ function renderInput(reportToEdit=reportBeingEdited){
     reportId=ins.data.id;
    }
 
-   const items=jobs.map(x=>({...x,report_id:reportId,created_by:session.user.id,width_cm:x.category==='DTF + KAOS'?null:x.width_cm,length_cm:x.category==='DTF + KAOS'?null:x.length_cm}));
+   const items=jobs.map(x=>({...x,report_id:reportId,created_by:session.user.id,width_cm:x.category==='DTF + KAOS'?0:x.width_cm,length_cm:x.category==='DTF + KAOS'?0:x.length_cm}));
 
    const result=await supabase.from('production_items').insert(items);
    if(result.error)throw result.error;
